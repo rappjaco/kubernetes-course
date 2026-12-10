@@ -42,17 +42,20 @@ MONO = "Consolas"
 
 SW, SH = 13.333, 7.5
 
+DEFAULT_FOOTER = "Kubernetes, From the Ground Up  \u00b7  Module 1"
+
 TOKEN = re.compile(r"(\*\*.+?\*\*|`[^`]+`)")
 
 
 class Deck:
     """Holds the presentation and a 1-based slide counter."""
 
-    def __init__(self):
+    def __init__(self, footer_label=DEFAULT_FOOTER):
         self.prs = Presentation()
         self.prs.slide_width = Inches(SW)
         self.prs.slide_height = Inches(SH)
         self.count = 0
+        self.footer_label = footer_label
 
     def blank(self):
         self.count += 1
@@ -243,12 +246,12 @@ def code_block(slide, x, y, w, h, code, size=13, label=None):
 
 # ----------------------------------------------------------------- chrome --
 
-def _footer(slide, idx, dark=False):
+def _footer(slide, idx, dark=False, label=DEFAULT_FOOTER):
     color = FAINT if not dark else RGBColor(0x64, 0x74, 0x8B)
     rect(slide, 0.55, 7.16, SW - 1.1, 0.008,
          fill=LINE if not dark else RGBColor(0x1E, 0x29, 0x3B))
     text(slide, 0.55, 7.24, 9.5, 0.22,
-         "Kubernetes, From the Ground Up  \u00b7  Module 1",
+         label,
          size=8.5, color=color)
     text(slide, SW - 1.25, 7.24, 0.7, 0.22, str(idx), size=8.5,
          color=color, align=PP_ALIGN.RIGHT)
@@ -270,7 +273,7 @@ def content(deck, kicker, title, title_size=None):
     text(slide, 0.55, 0.64, 12.25, 0.95, title,
          size=title_size or _title_size(title), bold=True, color=INK,
          line_spacing=0.98)
-    _footer(slide, idx)
+    _footer(slide, idx, label=deck.footer_label)
     return slide
 
 
@@ -333,7 +336,46 @@ def section_slide(deck, num, title, blurb, topics):
                     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.5)
         shape_text(chip, t, size=10, color=ACCENT_LT)
         x += w + 0.18
-    _footer(slide, idx, dark=True)
+    _footer(slide, idx, dark=True, label=deck.footer_label)
+    return slide
+
+
+def demo_slide(deck, num, minutes, title, exercise, steps, commands):
+    """Dark demo-break slide: pause teaching, run the exercise live.
+
+    num: "01"; minutes: "10 MIN"; exercise: path to the matching file;
+    steps: short list of what the instructor will do;
+    commands: 3-5 short terminal lines shown in the right panel.
+    """
+    slide, idx = deck.blank()
+    rect(slide, 0, 0, SW, SH, fill=INK)
+    rect(slide, 0, 0, 0.22, SH, fill=ACCENT)
+    ring = rect(slide, SW - 3.4, -1.4, 4.0, 4.0, line=ACCENT, line_w=1.6,
+                shape=MSO_SHAPE.OVAL)
+    set_alpha_line(ring, 18)
+
+    text(slide, 0.85, 0.85, 11.0, 0.3,
+         f"DEMO BREAK {num}  \u00b7  {minutes}", size=10, bold=True,
+         color=ACCENT_LT, spc=160)
+    text(slide, 0.85, 1.25, 11.4, 1.0, title, size=36, bold=True,
+         color=WHITE, line_spacing=0.98)
+    text(slide, 0.87, 2.28, 11.0, 0.3, f"exercise: {exercise}",
+         size=10.5, color=FAINT, font=MONO)
+    bullets(slide, 0.9, 2.85, 6.7, 3.55, steps, size=14.5, color=WHITE,
+            gap=8, sub_color=ACCENT_LT)
+
+    rect(slide, 7.9, 2.8, 4.7, 3.5, fill=INK2,
+         shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.04)
+    text(slide, 8.15, 2.98, 4.2, 0.25, "ON THE TERMINAL", size=9,
+         bold=True, color=ACCENT_LT, spc=130)
+    text(slide, 8.15, 3.35, 4.2, 2.7, "\n".join(commands),
+         size=9.5, color=CODE_FG, font=MONO, line_spacing=1.3)
+
+    badge = rect(slide, 0.9, 6.55, 2.5, 0.4, fill=ACCENT,
+                 shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.5)
+    shape_text(badge, "PAUSE THE SLIDES", size=9, bold=True, color=WHITE)
+
+    _footer(slide, idx, dark=True, label=deck.footer_label)
     return slide
 
 

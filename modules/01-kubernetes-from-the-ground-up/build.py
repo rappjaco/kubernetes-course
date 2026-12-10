@@ -49,7 +49,7 @@ add_notes(s, "Welcome. Set logistics first (recording, repo, how to ask "
              "questions), then the promise: this module is not a kubectl "
              "tour. We start forty years before Kubernetes was announced, "
              "because the constraints of container isolation explain almost "
-             "every design decision we will meet. Expect 63 slides and four "
+             "every design decision we will meet. Expect 65 slides and four "
              "parts; plan two sessions or one long workshop.")
 
 # 2 -- agenda --------------------------------------------------------------
@@ -78,14 +78,17 @@ text(s, 0.55, 5.15, 12.2, 1.1,
      "objects it touches, which controller reacts, and which node does the work.",
      size=17, color=INK2, line_spacing=1.2)
 text(s, 0.55, 6.15, 12.2, 0.5,
-     "No prior cluster experience required. Containers are explained from zero.",
+     "No prior cluster experience required. Module 0 covers containers; we "
+     "recap the essentials here.",
      size=12, color=MUTED)
 add_notes(s, "Set expectations for the module. We are not learning commands "
              "first \u2014 we are learning the system that commands talk to. "
              "The four parts mirror the actual request path: history gives "
              "context, the API gives the model, nodes give execution, and "
-             "resources are the vocabulary. Promise: by slide 63, a "
-             "Deployment YAML will read like a sentence.")
+             "resources are the vocabulary. If students completed Module 0, "
+             "Part 0 is a fast recap; if not, containers are explained from "
+             "zero. Promise: by slide 65, a Deployment YAML will read like a "
+             "sentence.")
 
 # 3 -- section divider -----------------------------------------------------
 s = section_slide(deck, "00", "Before Kubernetes",
@@ -375,7 +378,44 @@ add_notes(s, "This is the single most common beginner confusion, and it is "
              "image; containerd \u2014 itself originally Docker's engine "
              "\u2014 runs it. Nothing about Dockerfiles changed.")
 
-# 13 -- cattle not pets ----------------------------------------------------
+# 13 -- docker vs kubernetes ------------------------------------------------
+s = content(deck, K0, "Docker and Kubernetes are not rivals")
+text(s, 0.55, 1.5, 12.2, 0.4,
+     "Docker builds and runs containers on one machine. Kubernetes schedules "
+     "and reconciles them across many.", size=13, color=MUTED)
+rows = [
+    ["Job", "Docker", "Kubernetes"],
+    ["Build an image", "`docker build`", "consumes images; does not build"],
+    ["Run a container", "`docker run` on one host",
+     "schedules Pods across nodes"],
+    ["Multi-container app", "Compose on one host",
+     "Pods, Deployments, Services"],
+    ["Scaling", "manual or Compose", "ReplicaSets + autoscaling"],
+    ["Self-healing", "restart policy", "controllers reconcile"],
+    ["Service discovery", "Compose DNS, one host", "Services + cluster DNS"],
+    ["Scope", "one machine", "a cluster"],
+]
+table(s, 0.55, 1.95, 12.2, rows, [2.4, 4.4, 5.4], row_h=0.44, size=10.5)
+rect(s, 0.55, 5.55, 12.2, 0.95, fill=ACCENT_LT,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05)
+text(s, 0.85, 5.68, 11.6, 0.7,
+     "**They solve different layers.** Docker is the developer workshop; "
+     "Kubernetes is the cluster fleet manager. A node runs containerd, not "
+     "dockerd, behind CRI.", size=12.5, color=INK2, line_spacing=1.15)
+add_notes(s, "Docker and Kubernetes get compared because both are associated "
+             "with containers, but they sit at different layers. Docker is a "
+             "developer toolchain: build an image, run a container on one "
+             "host, use Compose to coordinate a few containers locally. "
+             "Kubernetes is a cluster control plane: schedule Pods across "
+             "nodes, reconcile desired state, provide Service discovery, and "
+             "roll out changes. They are complementary, not competing. Docker "
+             "builds the image; Kubernetes runs it at scale. On a node the "
+             "runtime is containerd or CRI-O, not dockerd. If someone asks "
+             "'do I need Docker for Kubernetes?', the answer is no: you need "
+             "an OCI image and a CRI runtime, and Docker is one convenient "
+             "way to produce that image.")
+
+# 14 -- cattle not pets ----------------------------------------------------
 s = content(deck, K0, "Cattle, not pets")
 rect(s, 0.55, 1.8, 5.9, 2.55, fill=ROSE_LT, shape=MSO_SHAPE.ROUNDED_RECTANGLE,
      radius=0.05)
@@ -408,7 +448,7 @@ add_notes(s, "This metaphor is the whole operational philosophy in two "
              "Mention the cost: cattle requires automation and observability, "
              "or you lose track of the herd.")
 
-# 14 -- container anatomy --------------------------------------------------
+# 15 -- container anatomy --------------------------------------------------
 s = content(deck, K0, "What a container actually is")
 rect(s, 0.55, 1.8, 7.85, 4.7, fill=SOFT, line=LINE,
      shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.04)
@@ -463,7 +503,7 @@ add_notes(s, "Demystify the container: it is not a lightweight VM, and there "
              "escape. Modern hardening (gVisor, Kata) exists precisely to "
              "give back the VM boundary.")
 
-# 15 -- images -------------------------------------------------------------
+# 16 -- images -------------------------------------------------------------
 s = content(deck, K0, "Images, layers, and registries")
 code_block(s, 0.55, 1.85, 4.6, 3.6,
            "FROM node:20-alpine\n"
@@ -513,7 +553,62 @@ add_notes(s, "Images are content-addressed tarballs: every layer has a "
              "same distribution spec. The writable layer lives only as long "
              "as the container.")
 
-# 16 -- networking vocab ---------------------------------------------------
+# 17 -- container to pod ----------------------------------------------------
+s = content(deck, K0, "From container to Pod")
+steps = [
+    ("Image", "read-only template", PURPLE),
+    ("Container", "running process + writable layer", ACCENT),
+    ("Pod", "1+ containers, shared network", TEAL),
+    ("Workload", "Deployment manages Pods", AMBER),
+    ("Service", "stable address for Pods", ROSE),
+]
+x = 0.55
+for name, sub, color in steps:
+    rect(s, x, 1.9, 2.1, 1.35, fill=SOFT, line=LINE,
+         shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
+    rect(s, x + 0.02, 1.92, 2.06, 0.07, fill=color)
+    text(s, x + 0.15, 2.1, 1.8, 0.3, name, size=12.5, bold=True, color=INK)
+    text(s, x + 0.15, 2.48, 1.8, 0.65, sub, size=9.5, color=MUTED,
+         line_spacing=1.1)
+    x += 2.45
+for ax in (2.67, 5.12, 7.57, 10.02):
+    arrow_right(s, ax, 2.45, 0.25, h=0.28, color=FAINT)
+text(s, 0.55, 3.65, 12.2, 0.7,
+     "**Kubernetes does not run containers directly.** It schedules Pods, "
+     "and a Pod contains one or more containers.",
+     size=17, bold=True, color=INK, align=PP_ALIGN.CENTER,
+     line_spacing=1.15)
+rect(s, 0.55, 4.65, 5.9, 1.6, fill=SOFT, line=LINE,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05)
+text(s, 0.85, 4.8, 5.3, 0.3, "THE CONTAINER IS STILL THE UNIT", size=9.5,
+     bold=True, color=ACCENT, spc=100)
+text(s, 0.85, 5.18, 5.3, 1.0,
+     "Image + writable layer, one main process. It is what the runtime "
+     "actually starts.", size=11.5, color=INK2, line_spacing=1.15)
+rect(s, 6.85, 4.65, 5.9, 1.6, fill=SOFT, line=LINE,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05)
+text(s, 7.15, 4.8, 5.3, 0.3, "THE POD ADDS THE WRAPPER", size=9.5,
+     bold=True, color=TEAL, spc=100)
+text(s, 7.15, 5.18, 5.3, 1.0,
+     "Shared network namespace and IP, shared volumes, co-scheduling, one "
+     "lifecycle. Scaling and rollouts operate on Pods.",
+     size=11.5, color=INK2, line_spacing=1.15)
+text(s, 0.55, 6.5, 12.2, 0.3,
+     "**In practice:** Deployments manage Pods; Services expose them; you "
+     "rarely create a bare Pod in production.", size=10.5, color=MUTED,
+     align=PP_ALIGN.CENTER)
+add_notes(s, "A container is the running process. Kubernetes wraps it in a "
+             "Pod: one or more containers that share a network namespace, an "
+             "IP, volumes, and a lifecycle. The Pod, not the container, is "
+             "the smallest unit Kubernetes schedules. Workload controllers "
+             "\u2014 Deployments, StatefulSets, DaemonSets \u2014 manage "
+             "Pods; Services give a stable address to a changing set of "
+             "Pods. So the container is still the unit of execution, but the "
+             "Pod is the unit of orchestration. A Pod is not a small cluster; "
+             "it is a wrapper. In production, create Pods through a workload "
+             "controller, not directly.")
+
+# 18 -- networking vocab ---------------------------------------------------
 s = content(deck, K0, "The networking vocabulary you need")
 terms = [
     ("IP address", "A machine's number on a network. Pods get their own, "
@@ -565,7 +660,7 @@ add_notes(s, "Beginners trip on the three-network distinction, so give it "
              "that Kubernetes never exposes a pod IP directly to the "
              "internet.")
 
-# 17 -- orchestration problem ----------------------------------------------
+# 19 -- orchestration problem ----------------------------------------------
 s = content(deck, K0, "The orchestration problem")
 text(s, 0.55, 1.5, 12.2, 0.4,
      "Running a container is easy. Keeping a fleet healthy is six hard "
@@ -602,7 +697,7 @@ add_notes(s, "Frame orchestration as a job description rather than a "
              "six is hardest \u2014 usually updates and discovery. That is "
              "where most of the tooling complexity lives.")
 
-# 18 -- one sentence -------------------------------------------------------
+# 20 -- one sentence -------------------------------------------------------
 s = content(deck, K0, "Kubernetes in one sentence")
 stmt(s, "Kubernetes is a control plane that stores your desired state as "
      "API objects \u2014 and a set of loops that continuously make the real "
@@ -623,7 +718,7 @@ add_notes(s, "This is the thesis of the module. Read it slowly, then have "
              "sits from this sentence, the rest of the course is "
              "downhill.")
 
-# 19 -- declarative --------------------------------------------------------
+# 21 -- declarative --------------------------------------------------------
 s = content(deck, K0, "Declarative vs. imperative")
 rect(s, 0.55, 1.8, 5.9, 2.7, fill=ROSE_LT, shape=MSO_SHAPE.ROUNDED_RECTANGLE,
      radius=0.05)
@@ -672,7 +767,7 @@ add_notes(s, "Transition from 'why containers' to 'how the system thinks'. "
              "everything else is a client, the rest of the module is "
              "mechanical.")
 
-# 21 -- objects ------------------------------------------------------------
+# 23 -- objects ------------------------------------------------------------
 s = content(deck, K1, "Everything is an object")
 bullets(s, 0.55, 1.8, 6.8, 4.8, [
     "A cluster is a database of **resources**: Pods, Services, Deployments, "
@@ -708,7 +803,7 @@ add_notes(s, "Kubernetes maintainers like to say the API is the product. "
              "different actors: you write spec, the system writes status. "
              "That separation is enforced by the API.")
 
-# 22 -- reconciliation -----------------------------------------------------
+# 24 -- reconciliation -----------------------------------------------------
 s = content(deck, K1, "Desired state meets observed state")
 rect(s, 0.75, 2.05, 3.4, 1.5, fill=ACCENT_LT,
      shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.07)
@@ -747,7 +842,7 @@ add_notes(s, "Define reconciliation precisely: fetch desired from spec, "
              "drift. This is also why deleting a pod 'just works': the "
              "controller sees fewer than desired and creates another.")
 
-# 23 -- api server ---------------------------------------------------------
+# 25 -- api server ---------------------------------------------------------
 s = content(deck, K1, "The API server is the front door")
 steps = [
     ("1", "Authentication", "Who is this? TLS client certs, tokens, OIDC."),
@@ -785,7 +880,7 @@ add_notes(s, "Walk the four gates in order; this is the sequence any "
              "is why you can scale it and why etcd backups are the real "
              "backups.")
 
-# 24 -- request journey ----------------------------------------------------
+# 26 -- request journey ----------------------------------------------------
 s = content(deck, K1, "A request's journey")
 b1 = rect(s, 0.55, 2.3, 2.3, 1.15, fill=WHITE, line=LINE,
           shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
@@ -835,7 +930,7 @@ add_notes(s, "Trace one write end to end: kubectl reads kubeconfig, does "
              "decomposes it. Also: reads are served from the watch cache, "
              "which is why GETs scale.")
 
-# 25 -- groups versions ----------------------------------------------------
+# 27 -- groups versions ----------------------------------------------------
 s = content(deck, K1, "Groups, versions, and kinds")
 bullets(s, 0.55, 1.8, 6.7, 4.8, [
     "`apiVersion` identifies **group + version**: `apps/v1`, `batch/v1`, "
@@ -870,7 +965,7 @@ add_notes(s, "This slide answers 'why does apiVersion change all the time?' "
              "map to support guarantees. Resource vs kind: you GET "
              "`deployments`, but the object says `kind: Deployment`.")
 
-# 26 -- discovery ----------------------------------------------------------
+# 28 -- discovery ----------------------------------------------------------
 s = content(deck, K1, "The API documents itself")
 code_block(s, 0.55, 1.9, 7.3, 4.5,
            "# what kinds does this cluster serve?\n"
@@ -901,7 +996,7 @@ add_notes(s, "Teach the habit: the cluster is its own documentation. "
              "The OpenAPI endpoint is what kubectl, dashboards, and "
              "validating tools consume.")
 
-# 27 -- manifest anatomy ---------------------------------------------------
+# 29 -- manifest anatomy ---------------------------------------------------
 s = content(deck, K1, "Anatomy of a manifest")
 code_block(s, 0.55, 1.8, 6.9, 4.75,
            "apiVersion: apps/v1\n"
@@ -948,7 +1043,7 @@ add_notes(s, "Walk the YAML top to bottom. The four blocks are always the "
              "And status never appears in what you write; `kubectl get -o "
              "yaml` shows it because the server merges it in.")
 
-# 28 -- labels -------------------------------------------------------------
+# 30 -- labels -------------------------------------------------------------
 s = content(deck, K1, "Labels: how objects find each other")
 bullets(s, 0.55, 1.8, 6.9, 4.7, [
     "Labels are **key=value pairs** attached to every object: `app=web`, "
@@ -985,7 +1080,7 @@ add_notes(s, "Labels are the most important 'small' concept in Kubernetes: "
              "app=web and two Deployments both label themselves app=web, the "
              "Service quietly routes to both.")
 
-# 29 -- annotations --------------------------------------------------------
+# 31 -- annotations --------------------------------------------------------
 s = content(deck, K1, "Annotations: metadata, not identity")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Also key=value \u2014 but **never used for selection**.",
@@ -1014,7 +1109,7 @@ add_notes(s, "Annotations look like labels but serve a different purpose: "
              "thumb: if a selector should be able to find the object by it, "
              "it is a label; otherwise an annotation.")
 
-# 30 -- kubectl is a client ------------------------------------------------
+# 32 -- kubectl is a client ------------------------------------------------
 s = content(deck, K1, "kubectl is just an API client")
 code_block(s, 0.55, 1.85, 7.4, 4.55,
            "$ kubectl -v=8 get pods\n"
@@ -1058,7 +1153,7 @@ add_notes(s, "Transition from the model to the machinery. This is where "
              "labour \u2014 one job per component \u2014 because it is the "
              "key to debugging later.")
 
-# 32 -- topology -----------------------------------------------------------
+# 34 -- topology -----------------------------------------------------------
 s = content(deck, K2, "Cluster topology")
 rect(s, 0.55, 1.85, 4.1, 4.55, fill=INK, shape=MSO_SHAPE.ROUNDED_RECTANGLE,
      radius=0.04)
@@ -1110,7 +1205,7 @@ add_notes(s, "Draw the mental picture: a cluster is a control plane plus "
              "these components; locally (kind, minikube) they run as "
              "containers on your laptop. Same architecture either way.")
 
-# 33 -- control plane components -------------------------------------------
+# 35 -- control plane components -------------------------------------------
 s = content(deck, K2, "The control plane components")
 comps = [
     ("etcd", "The only persistent state. A Raft-backed KV store. Back it "
@@ -1146,7 +1241,7 @@ add_notes(s, "Four components, four jobs. etcd: the source of truth; if it "
              "(deployment, replicaset, node, job, endpoints...). Mention "
              "that 'master' was renamed to 'control plane' in 2020.")
 
-# 34 -- worker node --------------------------------------------------------
+# 36 -- worker node --------------------------------------------------------
 s = content(deck, K2, "Inside a worker node")
 rect(s, 0.55, 1.85, 7.6, 4.75, fill=SOFT, line=LINE,
      shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.03)
@@ -1188,7 +1283,7 @@ add_notes(s, "The worker node is simpler than people expect: kubelet, a "
              "processes) but status reporting stops and the node eventually "
              "goes NotReady. That distinction impresses interviewers.")
 
-# 35 -- apply end to end ---------------------------------------------------
+# 37 -- apply end to end ---------------------------------------------------
 s = content(deck, K2, "kubectl apply, end to end")
 steps = [
     ("1", "kubectl sends the manifest to the API server as a POST or PATCH."),
@@ -1228,7 +1323,7 @@ add_notes(s, "This is the slide to slow down on. Trace the manifest through "
              "Ask students to reproduce this from memory; it is the "
              "backbone of debugging later.")
 
-# 36 -- scheduler ----------------------------------------------------------
+# 38 -- scheduler ----------------------------------------------------------
 s = content(deck, K2, "The scheduler: where pods land")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Two phases: **filter** (which nodes are feasible?), then **score** "
@@ -1265,7 +1360,7 @@ add_notes(s, "Scheduling is a two-pass algorithm: filter removes impossible "
              "attraction. The scheduler's only output is the nodeName "
              "field; everything else is the kubelet's job.")
 
-# 37 -- kubelet ------------------------------------------------------------
+# 39 -- kubelet ------------------------------------------------------------
 s = content(deck, K2, "The kubelet: the node's agent")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Watches the API for Pods whose `spec.nodeName` is this node.",
@@ -1301,7 +1396,7 @@ add_notes(s, "The kubelet is the node's supervisor. It does not decide "
              "apps from being killed early. The kubelet also reports node "
              "conditions and resource pressure.")
 
-# 38 -- CRI ----------------------------------------------------------------
+# 40 -- CRI ----------------------------------------------------------------
 s = content(deck, K2, "Container runtimes and the CRI")
 center = rect(s, 0.55, 2.1, 2.9, 1.5, fill=ACCENT_LT, line=ACCENT,
               shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
@@ -1342,7 +1437,7 @@ add_notes(s, "The CRI is an interface, not an implementation: a small gRPC "
              "on the node. This slide pays off the dockershim story from "
              "Part 0.")
 
-# 39 -- pod lifecycle ------------------------------------------------------
+# 41 -- pod lifecycle ------------------------------------------------------
 s = content(deck, K2, "Pod lifecycle")
 states = [
     ("Pending", "accepted, not running yet", AMBER_LT, AMBER, 0.55),
@@ -1392,7 +1487,7 @@ add_notes(s, "Distinguish pod phase from container state: a pod can be "
              "different from a controller-managed one \u2014 controllers "
              "replace pods; the kubelet restarts containers.")
 
-# 40 -- pod network --------------------------------------------------------
+# 42 -- pod network --------------------------------------------------------
 s = content(deck, K2, "The pod network")
 nodes = [
     ("node-1", ["10.244.1.2", "10.244.1.3"], 0.55),
@@ -1434,7 +1529,7 @@ add_notes(s, "The networking model is one of the hardest parts for "
              "The next slide shows how the virtual Service layer sits on "
              "top.")
 
-# 41 -- kube-proxy ---------------------------------------------------------
+# 43 -- kube-proxy ---------------------------------------------------------
 s = content(deck, K2, "kube-proxy and the service dataplane")
 rect(s, 0.55, 1.9, 3.4, 1.2, fill=ACCENT_LT, line=ACCENT,
      shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
@@ -1476,7 +1571,7 @@ add_notes(s, "Services feel magical until you see the rules. kube-proxy is "
              "Newer clusters may use eBPF (Cilium) and skip kube-proxy "
              "entirely, but the concept is identical.")
 
-# 42 -- node health --------------------------------------------------------
+# 44 -- node health --------------------------------------------------------
 s = content(deck, K2, "Is the node healthy?")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Node conditions: `Ready`, `MemoryPressure`, `DiskPressure`, "
@@ -1524,7 +1619,7 @@ add_notes(s, "Transition to the objects students will actually write. The "
              "the room can place a new object on the resource map, they can "
              "learn the rest from the docs without help.")
 
-# 44 -- resource map -------------------------------------------------------
+# 46 -- resource map -------------------------------------------------------
 s = content(deck, K3, "The resource map")
 groups = [
     ("WORKLOADS", "Pod \u00b7 ReplicaSet \u00b7 Deployment\nStatefulSet \u00b7 "
@@ -1554,7 +1649,7 @@ add_notes(s, "Give the map before the territory. Workloads control pods; "
              "four buckets, which keeps the API from feeling like an "
              "endless list.")
 
-# 45 -- pod ----------------------------------------------------------------
+# 47 -- pod ----------------------------------------------------------------
 s = content(deck, K3, "Pod: the atomic unit")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "The smallest deployable unit: one or more containers **always "
@@ -1589,7 +1684,7 @@ add_notes(s, "A pod is a wrapper around one or more containers that must "
              "config reloaders. Creating a bare pod is fine for learning, "
              "but it has no controller, so nobody replaces it when it dies.")
 
-# 46 -- disposable ---------------------------------------------------------
+# 48 -- disposable ---------------------------------------------------------
 s = content(deck, K3, "Pods are disposable by design")
 bullets(s, 0.55, 1.8, 12.2, 3.4, [
     "A Pod is not a server. Do not SSH into it, hand-edit it, or store "
@@ -1614,7 +1709,7 @@ add_notes(s, "Make the operational rule concrete. Students coming from VMs "
              "If a pod is precious, that is a design smell \u2014 move the "
              "state out.")
 
-# 47 -- multi-container ----------------------------------------------------
+# 49 -- multi-container ----------------------------------------------------
 s = content(deck, K3, "Multi-container pods")
 rect(s, 0.55, 1.9, 7.0, 3.5, fill=SOFT, line=ACCENT, line_w=1.2,
      shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.04)
@@ -1657,7 +1752,7 @@ add_notes(s, "Multi-container pods are an advanced pattern, but the "
              "containers) were introduced in Kubernetes 1.28 and became "
              "beta in 1.29 \u2014 the modern way for mesh proxies.")
 
-# 48 -- replicaset ---------------------------------------------------------
+# 50 -- replicaset ---------------------------------------------------------
 s = content(deck, K3, "ReplicaSet: keep N pods alive")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Desired: `replicas: 3`. The controller creates or deletes Pods to "
@@ -1696,7 +1791,7 @@ add_notes(s, "The ReplicaSet is the simplest controller: compare the number "
              "it has no update strategy: change the template and nothing "
              "happens to existing pods.")
 
-# 49 -- deployment ---------------------------------------------------------
+# 51 -- deployment ---------------------------------------------------------
 s = content(deck, K3, "Deployment: versioned rollouts")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "A Deployment owns **one ReplicaSet per revision**.",
@@ -1730,7 +1825,7 @@ add_notes(s, "The Deployment is the ReplicaSet's manager: each template "
              "readiness probes behave. Rollback flips back to the previous "
              "ReplicaSet \u2014 which is still there, at replicas 0.")
 
-# 50 -- rolling update -----------------------------------------------------
+# 52 -- rolling update -----------------------------------------------------
 s = content(deck, K3, "A rolling update, step by step")
 phases = [
     ("BEFORE", [("v1", True), ("v1", True), ("v1", True)], "old RS: 3 \u00b7 "
@@ -1777,7 +1872,7 @@ add_notes(s, "Walk the three states. The critical detail is readiness: the "
              "4 pods (surge 1) \u2014 capacity costs money, availability "
              "costs money.")
 
-# 51 -- services -----------------------------------------------------------
+# 53 -- services -----------------------------------------------------------
 s = content(deck, K3, "Services: one stable address")
 rect(s, 0.55, 1.95, 3.3, 1.5, fill=ACCENT_LT, line=ACCENT,
      shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
@@ -1826,7 +1921,7 @@ add_notes(s, "A Service is a stable identity in front of ephemeral pods. "
              "the contract, the targetPort is what the container listens "
              "on.")
 
-# 52 -- service types ------------------------------------------------------
+# 54 -- service types ------------------------------------------------------
 s = content(deck, K3, "Service types")
 rows = [
     ["Type", "Reachable from", "Use it for"],
@@ -1854,7 +1949,7 @@ add_notes(s, "Walk the ladder from internal to external. ClusterIP is the "
              "MetalLB. ExternalName is just a DNS alias. Headless returns "
              "pod IPs directly, which StatefulSets use for stable identity.")
 
-# 53 -- DNS ----------------------------------------------------------------
+# 55 -- DNS ----------------------------------------------------------------
 s = content(deck, K3, "DNS inside the cluster")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Every Service gets `<name>.<namespace>.svc.cluster.local`.",
@@ -1886,7 +1981,7 @@ add_notes(s, "DNS is the practical interface to Services. The full name is "
              "if it is down, everything fails in confusing ways. ndots:5 is "
              "the classic latency tuning knob.")
 
-# 54 -- configmaps ---------------------------------------------------------
+# 56 -- configmaps ---------------------------------------------------------
 s = content(deck, K3, "ConfigMaps: config lives outside the image")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Key-value configuration: literals, a file, or a whole directory.",
@@ -1922,7 +2017,7 @@ add_notes(s, "ConfigMaps are the first half of 'configuration as objects'. "
              "Also mention immutable ConfigMaps and the checksum-annotation "
              "trick to force rolling restarts.")
 
-# 55 -- secrets ------------------------------------------------------------
+# 57 -- secrets ------------------------------------------------------------
 s = content(deck, K3, "Secrets: sensitive config, not magic")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Same mechanics as ConfigMaps, but values live in `data` as **base64**.",
@@ -1958,7 +2053,7 @@ add_notes(s, "The most important sentence on this slide: base64 is not "
              "lets you write plaintext in the manifest and the API encodes "
              "it on the way in.")
 
-# 56 -- namespaces ---------------------------------------------------------
+# 58 -- namespaces ---------------------------------------------------------
 s = content(deck, K3, "Namespaces: virtual clusters")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Names scope objects: `web` in `dev` is a different object from `web` "
@@ -1990,7 +2085,7 @@ add_notes(s, "Namespaces are cheap and useful: team separation, environment "
              "Rule: always specify -n or set a context default; the 'my "
              "deployment disappeared' bug is almost always a namespace mix-up.")
 
-# 57 -- daemonset etc ------------------------------------------------------
+# 59 -- daemonset etc ------------------------------------------------------
 s = content(deck, K3, "The rest of the workload family")
 cards_data = [
     ("DaemonSet", "One Pod on **every** node (or a subset). Log agents, "
@@ -2028,7 +2123,7 @@ add_notes(s, "Complete the workload family so the map is not missing pieces. "
              "per-pod storage \u2014 and it deserves its own treatment, "
              "which it gets later.")
 
-# 58 -- requests limits ----------------------------------------------------
+# 60 -- requests limits ----------------------------------------------------
 s = content(deck, K3, "Requests, limits, and QoS")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "**Requests** are a reservation the scheduler honors. **Limits** are a "
@@ -2062,7 +2157,7 @@ add_notes(s, "Requests vs limits is the resource-management triangle: the "
              "Beginner-friendly default: set memory requests = limits, set "
              "CPU requests and a generous CPU limit.")
 
-# 59 -- cheat sheet --------------------------------------------------------
+# 61 -- cheat sheet --------------------------------------------------------
 s = content(deck, K3, "Core resources at a glance")
 rows = [
     ["Object", "Scope", "What it is for"],
@@ -2087,7 +2182,7 @@ add_notes(s, "A one-page reference to photograph. Emphasise the Scope "
              "stable address in front of unstable Pods.")
 
 # ================================================================= CLOSE ===
-# 60 -- mental model -------------------------------------------------------
+# 62 -- mental model -------------------------------------------------------
 s = content(deck, "CLOSE", "The mental model in three sentences")
 lines = [
     ("1", "The API is a database of **desired state**."),
@@ -2112,7 +2207,7 @@ add_notes(s, "Close the loop by returning to the one-sentence thesis from "
              "sentences?' Answer: between 2 and 3 \u2014 a loop that writes "
              "a decision into the API.")
 
-# 61 -- kubectl cheat sheet ------------------------------------------------
+# 63 -- kubectl cheat sheet ------------------------------------------------
 s = content(deck, "CLOSE", "kubectl cheat sheet")
 code_block(s, 0.55, 1.85, 6.05, 4.55,
            "$ kubectl get pods -o wide\n"
@@ -2143,7 +2238,7 @@ add_notes(s, "Do not read this list aloud. Point out the four that matter "
              "`kubectl get events --sort-by=.lastTimestamp` \u2014 it "
              "answers most 'why is this stuck' questions.")
 
-# 62 -- gotchas ------------------------------------------------------------
+# 64 -- gotchas ------------------------------------------------------------
 s = content(deck, "CLOSE", "Beginner gotchas")
 gotchas = [
     ("Editing pods directly", "Controllers replace them; your edit vanishes."),
@@ -2175,7 +2270,7 @@ add_notes(s, "Each of these is a real incident someone has had. Pick the "
              "the mental model (pods are servers) and the design (pods are "
              "cattle).")
 
-# 63 -- next ---------------------------------------------------------------
+# 65 -- next ---------------------------------------------------------------
 s, idx = deck.blank()
 rect(s, 0, 0, SW, SH, fill=INK)
 rect(s, 0, 0, 0.22, SH, fill=ACCENT)

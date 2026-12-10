@@ -1,12 +1,59 @@
 # Kubernetes Course
 
-Teaching materials for a beginner-friendly Kubernetes course — written for people who
-already understand containers, but have never run a cluster.
+Teaching materials for a beginner-friendly Kubernetes course. **Module 0** is a
+short Docker primer; **Module 1** is the Kubernetes core. Both are generated from
+Python and taught as **teach → demo** blocks, with hands-on labs in each module.
 
-The course is **API-first**: instead of starting with `minikube start` and a pile of
-commands, Module 1 begins with the history that produced containers, then builds the
-mental model — *the API is the product, nodes are workers, and every resource is an
-object in a control loop* — before touching a single YAML file.
+The Kubernetes module is **API-first**: instead of starting with `minikube start`
+and a pile of commands, Module 1 begins with the history that produced
+containers, then builds the mental model — *the API is the product, nodes are
+workers, and every resource is an object in a control loop* — before touching a
+single YAML file.
+
+## Module 0 — Containers with Docker
+
+*A practical primer before Kubernetes*
+
+Three parts, five demo breaks. Each demo maps to a lab in
+[`modules/00-containers-with-docker/exercises/`](modules/00-containers-with-docker/exercises/README.md).
+
+### Part 0 · Why containers
+
+- The environment problem: “works on my machine”
+- Containers vs. virtual machines
+- What a container actually is: a process, not a tiny VM
+
+### Part 1 · How containers use Linux
+
+- Namespaces: what a process can see
+- cgroups: what a process can use
+- A private root filesystem: images, layers, and `overlay2`
+- From image to process: `containerd` and `runc`
+- The shared kernel: speed, portability, and weaker isolation
+
+### Part 2 · Docker in practice
+
+- Run, stop, and remove containers
+- Images, tags, and registries
+- Build an image with a Dockerfile
+- Ports, logs, and `docker exec`
+- Named volumes and bind mounts
+- Compose: several containers, one file
+- Cleanup and the daily cheat sheet
+
+### Close
+
+- What Docker stops at, and why Kubernetes exists
+- The mental model in three sentences
+- What's next
+
+### Exercises
+
+- 01 — Install Docker Engine on Linux (Ubuntu/Debian, Fedora/RHEL, Arch)
+- 02 — See the isolation: namespaces, cgroups, and the root filesystem
+- 03 — Build and run a static-site image
+- 04 — Ports, logs, and persistence
+- 05 — Compose and cleanup
 
 ## Module 1 — Kubernetes, From the Ground Up
 
@@ -24,6 +71,8 @@ object in a control loop* — before touching a single YAML file.
 - Cattle, not pets: the mental shift that makes Kubernetes make sense
 - What a container actually is (namespaces, cgroups, union filesystems)
 - Images, layers, and registries
+- Docker vs. Kubernetes: different jobs, complementary layers
+- From container to Pod: what Kubernetes adds
 - The networking vocabulary you need (IPs, ports, DNS, NAT)
 - The orchestration problem
 - Desired state and the declarative model
@@ -94,6 +143,11 @@ object in a control loop* — before touching a single YAML file.
 │           ├── reference.md
 │           └── scripts/
 ├── modules/
+│   ├── 00-containers-with-docker/
+│   │   ├── build.py        # Module 0 content + assembly
+│   │   ├── exercises/      # five labs, including Linux installation
+│   │   └── slides/
+│   │       └── kubernetes-module-0-containers.pptx
 │   └── 01-kubernetes-from-the-ground-up/
 │       ├── build.py        # Module 1 content + assembly
 │       └── slides/
@@ -117,34 +171,42 @@ make qa       # deck + render + check (the full gate)
 Run `make` with no arguments to list targets. The raw commands are documented in
 [`AGENTS.md`](AGENTS.md) if you prefer to run them directly.
 
-The Module 1 deck is written to
+The decks are written to `modules/<module>/slides/`. For example, Module 0 is at
+`modules/00-containers-with-docker/slides/kubernetes-module-0-containers.pptx`
+and Module 1 is at
 `modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx`. To
-preview it as images (requires LibreOffice and poppler), use the skill's render
+preview one as images (requires LibreOffice and poppler), use the skill's render
 script:
 
 ```bash
 bash .agents/skills/course-slide-deck/scripts/render_deck.sh \
-    modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx renders
+    modules/00-containers-with-docker/slides/kubernetes-module-0-containers.pptx renders
 ```
+
+`make render` renders every deck and names the PNGs after the deck, so modules
+can share the `renders/` directory.
 
 ## Adding a module
 
-Each course module is one folder under `modules/`, containing its generator and
-its generated deck:
+Each course module is one folder under `modules/`, containing its generator, its
+generated deck, and optionally an `exercises/` folder:
 
 ```
 modules/
   02-workloads-in-depth/
     build.py
+    exercises/
     slides/
       kubernetes-module-2.pptx
 ```
 
-Copy `modules/01-kubernetes-from-the-ground-up/build.py`, update the module
-docstring and the `OUT` filename, and keep importing the shared design system
-from `src/deck_lib.py`. The `deck`, `render`, and `check` targets discover every
-`modules/*/build.py` automatically. Deck basenames must stay unique, because
-renders are named after the `.pptx` file.
+Copy `modules/00-containers-with-docker/build.py` for a teach → demo module, or
+`modules/01-kubernetes-from-the-ground-up/build.py` for a lecture-style module.
+Update the module docstring, the `Deck(footer_label=...)`, and the `OUT`
+filename; keep importing the shared design system from `src/deck_lib.py`. The
+`deck`, `render`, and `check` targets discover every `modules/*/build.py`
+automatically. Deck basenames must stay unique, because renders are named after
+the `.pptx` file.
 
 ## Contributing
 
@@ -161,6 +223,8 @@ which includes:
 
 ## Status
 
-Module 1 deck complete: 63 slides with speaker notes, in
-`modules/01-kubernetes-from-the-ground-up/slides/`. Labs and Modules 2+
-(workloads in depth, networking, storage, security, operations) to follow.
+Module 0 complete: 28 slides with speaker notes, five demo breaks, and five labs
+in `modules/00-containers-with-docker/`. Module 1 complete: 65 slides with
+speaker notes, in `modules/01-kubernetes-from-the-ground-up/slides/`. Module 1
+labs and Modules 2+ (workloads in depth, networking, storage, security,
+operations) to follow.

@@ -5,14 +5,25 @@ description: Build and verify 16:9 course slide decks with python-pptx using thi
 
 # Course Slide Deck Builder
 
-How to author, build, and verify the course decks in this repository. This is the
-exact process that produced the Module 1 deck at
-`modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx`
-(63 slides).
+How to author, build, and verify the course decks in this repository. The
+pipeline produced both the Module 0 Docker primer (28 slides, five demo breaks,
+five labs) and the Module 1 Kubernetes deck (65 slides).
 
 The deck is **generated from Python**. `src/deck_lib.py` is the shared design
 system; each module's `build.py` is the content. Never hand-edit the `.pptx` —
 edit the source and rebuild.
+
+## Course modules
+
+| Module | Deck | Slides | Hands-on |
+| --- | --- | --- | --- |
+| 00 — Containers with Docker | `modules/00-containers-with-docker/slides/kubernetes-module-0-containers.pptx` | 28 | `modules/00-containers-with-docker/exercises/` (5 labs) |
+| 01 — Kubernetes, From the Ground Up | `modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx` | 65 | Module 1 labs pending |
+
+Module 0 uses a **teach → demo** rhythm: three teaching parts and five dark
+`demo_slide` breaks. Each demo pauses the lecture and points at a matching
+exercise. Module 1 is a straight teaching deck with section dividers. Both share
+the same palette, chrome, typography, and speaker-notes standard.
 
 ## Non-negotiables
 
@@ -26,6 +37,9 @@ edit the source and rebuild.
    correct. If unsure, check the Kubernetes docs or drop the claim.
 5. **QA before commit.** Render, run the layout checker, and visually inspect a
    sample. A deck that "looks fine in the XML" is not done.
+6. **Demos point to real labs.** Every `demo_slide` must name an existing file
+   under the module's `exercises/`, and the terminal panel must stay in sync
+   with the commands in that file.
 
 ## Quick start
 
@@ -46,8 +60,8 @@ make check      # layout and speaker-notes QA, per deck
 `make` with no arguments lists all targets. The underlying commands are below if
 the Makefile is not available.
 
-Then open 3–5 PNGs from `renders/` (cover, a timeline, a diagram, a code slide,
-a table) and check them by eye.
+Then open 3–5 PNGs from `renders/` (cover, a demo break, a diagram, a code
+slide, a table) and check them by eye.
 
 ## Repository map
 
@@ -56,6 +70,7 @@ a table) and check them by eye.
 | `src/deck_lib.py` | Theme, palette, text/bullet/code helpers, chrome, diagram primitives, tables |
 | `modules/*/build.py` | One module's content, slide by slide, with speaker notes |
 | `modules/*/slides/*.pptx` | Generated decks (committed for distribution) |
+| `modules/*/exercises/` | Hands-on labs matched to demo breaks (optional) |
 | `renders/` | PDF/PNG previews (gitignored, rebuildable) |
 | `AGENTS.md` | Repo context and contributor guardrails |
 
@@ -81,6 +96,7 @@ a table) and check them by eye.
 | Title | `title_slide(deck, eyebrow, title, subtitle, meta)` |
 | Section divider | `section_slide(deck, num, title, blurb, topics)` |
 | Content | `s = content(deck, kicker, title)` then `bullets(s, ...)` |
+| Demo break | `demo_slide(deck, num, minutes, title, exercise, steps, commands)` |
 | Code | `code_block(s, x, y, w, h, code, size, label)` on a content slide |
 | Big statement | `stmt(s, text, y, size)` |
 | Table | `table(s, x, y, w, rows, col_widths, row_h)` |
@@ -91,15 +107,19 @@ Keep one idea per slide. If a slide needs two visuals plus bullets, split it.
 ## Workflow: a new module
 
 1. Create `modules/NN-<slug>/build.py` and a `slides/` subdirectory.
-2. Copy the Module 1 build script's header, including the `sys.path` bootstrap
-   that imports `src/deck_lib.py`, and point `OUT` at
-   `modules/NN-<slug>/slides/kubernetes-module-N.pptx`.
-3. Update the title slide, content, and speaker notes; reuse the same
-   kickers/part structure.
-4. Keep the deck in the same visual language — do not fork the theme.
-5. Run `make qa`. The `deck`, `render`, and `check` targets discover the new
+2. Copy `modules/01-kubernetes-from-the-ground-up/build.py` for a lecture deck,
+   or `modules/00-containers-with-docker/build.py` for a teach → demo module.
+   Keep the `sys.path` bootstrap that imports `src/deck_lib.py`.
+3. Set `Deck(footer_label="<Module name>  ·  Module NN")` and point `OUT` at
+   `modules/NN-<slug>/slides/<deck-name>.pptx`.
+4. If the module has demo breaks, create an `exercises/` folder with a
+   `README.md` index and one Markdown file per demo. Pass each file's path to
+   the matching `demo_slide(...)`.
+5. Update the title slide, content, and speaker notes; reuse the same
+   kickers/part structure. Do not fork the theme.
+6. Run `make qa`. The `deck`, `render`, and `check` targets discover the new
    module automatically.
-6. Update `README.md` (outline + status) and `AGENTS.md` (status/roadmap).
+7. Update `README.md` (outline + status) and `AGENTS.md` (status/roadmap).
 
 ## Verification gate
 
@@ -132,6 +152,11 @@ card border — that is what the visual sample is for.
   code fits in the render, it fits in PowerPoint. Do not "fix" this by shrinking
   fonts blindly.
 - **Footers are drawn at 7.16 in.** Body content must end above ~6.95 in.
+- **The footer label defaults to Module 1.** Pass
+  `Deck(footer_label="<module>  ·  Module NN")` in every other module.
+- **`demo_slide()` draws on a dark `INK` background.** Do not place a
+  `code_block()` on it: that panel is also `INK` and disappears. Use the demo
+  slide's built-in terminal panel, or draw a lighter `INK2` panel.
 - **Long titles** shrink at 50 and 64 characters; keep titles under ~60.
 - **Table rows** are fixed height; keep cell text to two short lines.
 - **`card()` centers its title**; for multi-line body text, draw a `rect` and use

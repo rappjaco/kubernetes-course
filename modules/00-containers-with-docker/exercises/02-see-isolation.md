@@ -1,0 +1,115 @@
+# Exercise 02 — See the isolation
+
+**Demo break:** 02 · **Time:** 8 minutes
+
+## Goal
+
+Observe Linux namespaces, cgroups, and the container's private root filesystem
+from both inside and outside a running container.
+
+We use `alpine` because its BusyBox userland includes the tools we need
+(`ps`, `ip`, `hostname`, `mount`) in a very small image.
+
+## Prerequisites
+
+Docker Engine is installed and the daemon is running. If you have not done
+exercise 01, do that first.
+
+## Step 1 — Start a container that stays alive
+
+```bash
+docker run -d --name iso alpine:3.20 sleep 3600
+docker ps
+```
+
+`sleep 3600` keeps the container running for an hour. Without a long-running
+process, the container would exit immediately.
+
+## Step 2 — Look from the inside
+
+```bash
+docker exec -it iso sh
+```
+
+Inside the container, run:
+
+```sh
+ps aux
+hostname
+ip addr
+mount | head
+ls /
+cat /proc/1/cgroup
+exit
+```
+
+What to notice:
+
+- `ps aux` shows a very short process list. Your `sleep` process is **PID 1**
+  inside this container.
+- `hostname` is the container's own hostname, not the host's.
+- `ip addr` shows the container's network interface and IP, not the host's
+  interfaces.
+- `mount` and `ls /` show the Alpine root filesystem from the image, not your
+  host's root filesystem.
+- The process sees only its own process tree, network, mounts, hostname, and
+  IPC namespace.
+
+## Step 3 — Look from the outside
+
+Back on the host:
+
+```bash
+docker top iso
+docker inspect -f '{{.State.Pid}}' iso
+ps -ef | grep "sleep 3600"
+sudo lsns -p "$(docker inspect -f '{{.State.Pid}}' iso)"
+cat "/proc/$(docker inspect -f '{{.State.Pid}}' iso)/cgroup"
+docker stats --no-stream iso
+```
+
+What to notice:
+
+- The host sees the same `sleep 3600` process with a **different PID**. PID 1
+  inside the namespace is not PID 1 on the host.
+- `lsns` lists the namespaces attached to that process: mount, PID, network,
+  UTS, IPC, and usually user and cgroup.
+- `/proc/<pid>/cgroup` shows the cgroup that contains the process. `docker
+  stats` reads the same kernel accounting.
+- The container is not a virtual machine: it is a process on the host, with a
+  different view of the system.
+
+> `lsns` comes from `util-linux` on most distributions. If it is missing,
+> install that package. On some systems it needs `sudo`.
+
+## Optional — add a limit
+
+Start a second container with a memory and CPU limit, then watch the same
+kernel accounting:
+
+```bash
+docker run -d --name limited --memory 128m --cpus 0.5 alpine:3.20 sleep 3600
+docker stats --no-stream limited
+```
+
+The `MEM LIMIT` column should show roughly 128 MiB.
+
+## Cleanup
+
+```bash
+docker rm -f iso limited
+```
+
+## Checkpoint
+
+- [ ] You found PID 1 inside the container and a different host PID outside.
+- [ ] `lsns` showed multiple namespaces for the container process.
+- [ ] The container's root filesystem was Alpine's, not the host's.
+- [ ] `docker stats` showed the container's resource accounting.
+
+## Why this matters for Kubernetes
+
+Kubernetes does not replace these primitives. A Pod is a group of containers
+that share some namespaces (network and IPC by default) while keeping others
+separate (PID, mount, and user, depending on configuration). The kernel
+features you just inspected are the same ones every Pod uses.

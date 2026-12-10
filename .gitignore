@@ -7,6 +7,9 @@ __pycache__/
 renders/
 *.pdf
 
+# LibreOffice lock files
+.~lock.*#
+
 # OS noise
 .DS_Store
 Thumbs.db
