@@ -76,6 +76,7 @@ Three parts, five demo breaks. Each demo maps to a lab in
 - The networking vocabulary you need (IPs, ports, DNS, NAT)
 - The orchestration problem
 - Desired state and the declarative model
+- kind: a cluster inside Docker (lab setup)
 
 ### Part 1 · The Kubernetes API
 
@@ -128,6 +129,20 @@ Three parts, five demo breaks. Each demo maps to a lab in
 - Beginner gotchas
 - What's next
 
+### Hands-on exercises
+
+Five exercise breaks build a three-node kind cluster and use it throughout the
+module:
+
+- 01 — Build a kind cluster
+- 02 — Tour the API
+- 03 — Inspect the cluster
+- 04 — Deploy, expose, and roll out
+- 05 — Break and fix
+
+The labs are in
+[`modules/01-kubernetes-from-the-ground-up/exercises/`](modules/01-kubernetes-from-the-ground-up/exercises/README.md).
+
 ## Repository layout
 
 ```
@@ -150,6 +165,7 @@ Three parts, five demo breaks. Each demo maps to a lab in
 │   │       └── kubernetes-module-0-containers.pptx
 │   └── 01-kubernetes-from-the-ground-up/
 │       ├── build.py        # Module 1 content + assembly
+│       ├── exercises/      # five kind-based labs
 │       └── slides/
 │           └── kubernetes-module-1.pptx
 └── src/
@@ -224,7 +240,8 @@ which includes:
 ## Status
 
 Module 0 complete: 28 slides with speaker notes, five demo breaks, and five labs
-in `modules/00-containers-with-docker/`. Module 1 complete: 65 slides with
-speaker notes, in `modules/01-kubernetes-from-the-ground-up/slides/`. Module 1
-labs and Modules 2+ (workloads in depth, networking, storage, security,
-operations) to follow.
+in `modules/00-containers-with-docker/`. Module 1 complete: 71 slides with
+speaker notes, five kind-based exercise breaks, and five labs in
+`modules/01-kubernetes-from-the-ground-up/exercises/`. Deeper Module 1 labs and
+Modules 2+ (workloads in depth, networking, storage, security, operations) to
+follow.

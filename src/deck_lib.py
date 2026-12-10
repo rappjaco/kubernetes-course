@@ -340,12 +340,14 @@ def section_slide(deck, num, title, blurb, topics):
     return slide
 
 
-def demo_slide(deck, num, minutes, title, exercise, steps, commands):
-    """Dark demo-break slide: pause teaching, run the exercise live.
+def demo_slide(deck, num, minutes, title, exercise, steps, commands,
+               label="DEMO BREAK"):
+    """Dark break slide: pause teaching, run the exercise live.
 
     num: "01"; minutes: "10 MIN"; exercise: path to the matching file;
     steps: short list of what the instructor will do;
-    commands: 3-5 short terminal lines shown in the right panel.
+    commands: 3-5 short terminal lines shown in the right panel;
+    label: "DEMO BREAK" (default) or "EXERCISE BREAK".
     """
     slide, idx = deck.blank()
     rect(slide, 0, 0, SW, SH, fill=INK)
@@ -355,7 +357,7 @@ def demo_slide(deck, num, minutes, title, exercise, steps, commands):
     set_alpha_line(ring, 18)
 
     text(slide, 0.85, 0.85, 11.0, 0.3,
-         f"DEMO BREAK {num}  \u00b7  {minutes}", size=10, bold=True,
+         f"{label} {num}  \u00b7  {minutes}", size=10, bold=True,
          color=ACCENT_LT, spc=160)
     text(slide, 0.85, 1.25, 11.4, 1.0, title, size=36, bold=True,
          color=WHITE, line_spacing=0.98)

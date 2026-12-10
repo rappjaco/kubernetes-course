@@ -7,7 +7,8 @@ description: Build and verify 16:9 course slide decks with python-pptx using thi
 
 How to author, build, and verify the course decks in this repository. The
 pipeline produced both the Module 0 Docker primer (28 slides, five demo breaks,
-five labs) and the Module 1 Kubernetes deck (65 slides).
+five labs) and the Module 1 Kubernetes deck (71 slides, five kind-based exercise
+breaks, five labs).
 
 The deck is **generated from Python**. `src/deck_lib.py` is the shared design
 system; each module's `build.py` is the content. Never hand-edit the `.pptx` —
@@ -18,12 +19,12 @@ edit the source and rebuild.
 | Module | Deck | Slides | Hands-on |
 | --- | --- | --- | --- |
 | 00 — Containers with Docker | `modules/00-containers-with-docker/slides/kubernetes-module-0-containers.pptx` | 28 | `modules/00-containers-with-docker/exercises/` (5 labs) |
-| 01 — Kubernetes, From the Ground Up | `modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx` | 65 | Module 1 labs pending |
+| 01 — Kubernetes, From the Ground Up | `modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx` | 71 | `modules/01-kubernetes-from-the-ground-up/exercises/` (5 labs) |
 
 Module 0 uses a **teach → demo** rhythm: three teaching parts and five dark
-`demo_slide` breaks. Each demo pauses the lecture and points at a matching
-exercise. Module 1 is a straight teaching deck with section dividers. Both share
-the same palette, chrome, typography, and speaker-notes standard.
+`demo_slide` breaks. Module 1 is a teaching deck with section dividers and five
+`EXERCISE BREAK` slides built around a kind cluster. Both share the same palette,
+chrome, typography, and speaker-notes standard.
 
 ## Non-negotiables
 
@@ -96,7 +97,7 @@ slide, a table) and check them by eye.
 | Title | `title_slide(deck, eyebrow, title, subtitle, meta)` |
 | Section divider | `section_slide(deck, num, title, blurb, topics)` |
 | Content | `s = content(deck, kicker, title)` then `bullets(s, ...)` |
-| Demo break | `demo_slide(deck, num, minutes, title, exercise, steps, commands)` |
+| Demo / exercise break | `demo_slide(deck, num, minutes, title, exercise, steps, commands, label="DEMO BREAK")` |
 | Code | `code_block(s, x, y, w, h, code, size, label)` on a content slide |
 | Big statement | `stmt(s, text, y, size)` |
 | Table | `table(s, x, y, w, rows, col_widths, row_h)` |
@@ -112,9 +113,10 @@ Keep one idea per slide. If a slide needs two visuals plus bullets, split it.
    Keep the `sys.path` bootstrap that imports `src/deck_lib.py`.
 3. Set `Deck(footer_label="<Module name>  ·  Module NN")` and point `OUT` at
    `modules/NN-<slug>/slides/<deck-name>.pptx`.
-4. If the module has demo breaks, create an `exercises/` folder with a
-   `README.md` index and one Markdown file per demo. Pass each file's path to
-   the matching `demo_slide(...)`.
+4. If the module has demo or exercise breaks, create an `exercises/` folder with
+   a `README.md` index and one Markdown file per break. Pass each file's path
+   and the matching `label` (`"DEMO BREAK"` or `"EXERCISE BREAK"`) to
+   `demo_slide(...)`.
 5. Update the title slide, content, and speaker notes; reuse the same
    kickers/part structure. Do not fork the theme.
 6. Run `make qa`. The `deck`, `render`, and `check` targets discover the new

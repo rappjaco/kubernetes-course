@@ -77,7 +77,8 @@ deck.save(path)
 content(deck, kicker, title)            # standard slide chrome, returns slide
 title_slide(deck, eyebrow, title, subtitle, meta)
 section_slide(deck, num, title, blurb, topics)
-demo_slide(deck, num, minutes, title, exercise, steps, commands)
+demo_slide(deck, num, minutes, title, exercise, steps, commands,
+           label="DEMO BREAK")
 add_notes(slide, text)
 
 bullets(slide, x, y, w, h, items, size=18, color=INK, gap=9,
@@ -103,7 +104,7 @@ table(slide, x, y, w, rows, col_widths, row_h=0.42, size=10.5)
 
 These coordinates produced clean slides and are good starting points.
 
-### Demo break (Module 0)
+### Demo / exercise break (Modules 0 and 1)
 
 - Full-bleed `INK`; accent bar `0.22` wide; decorative ring at
   `(SW - 3.4, -1.4, 4.0, 4.0)`.
@@ -113,15 +114,27 @@ These coordinates produced clean slides and are good starting points.
 - Terminal panel `(7.9, 2.8, 4.7, 3.5)` fill `INK2`; label at `2.98`;
   commands at `3.35`, 9.5 pt mono, `CODE_FG`.
 - Pause badge `(0.9, 6.55, 2.5, 0.4)` fill `ACCENT`.
+- `label="DEMO BREAK"` is the default; pass `"EXERCISE BREAK"` for a hands-on lab.
 
-### Cluster topology (slide 34)
+### kind-in-Docker diagram (slide 22)
+
+- Docker panel `(2.95, 1.95, 9.8, 4.35)`; label at `(3.15, 2.08)`.
+- Control-plane card `(3.15, 2.5, 3.35, 3.45)`; seven pills `w=2.95`, `h=0.3`,
+  starting `y=3.2`, step `0.36`.
+- Worker cards `(6.7, 2.5, 2.8, 3.45)` and `(9.7, 2.5, 2.8, 3.45)`; three
+  component pills each; three pod squares at `y=4.68`.
+- `kubectl` box `(0.55, 2.65, 1.9, 0.95)`; connector arrow
+  `(2.48, 2.95, 0.4, 0.28)`.
+- Bottom caption at `y=6.45`.
+
+### Cluster topology (slide 37)
 
 - Control plane panel: `(0.55, 1.85, 4.1, 4.55)` fill `INK`
 - Four pills inside: `x=0.82`, `w=3.55`, `h=0.55`, starting `y=2.4`, step `0.68`
 - Worker cards: `w=2.45`, `h=4.55`, starting `x=5.55`, step `2.6`
 - Connector arrow: `(4.75, 4.0, 0.45, 0.3)` in `ACCENT`
 
-### Request journey (slide 26)
+### Request journey (slide 28)
 
 - `kubectl` box `(0.55, 2.3, 2.3, 1.15)`
 - API server `(3.75, 1.95, 3.0, 1.85)` fill `ACCENT_LT`, border `ACCENT`
@@ -131,18 +144,18 @@ These coordinates produced clean slides and are good starting points.
   `controllers (5.55, w=2.0)`, `kubelet (7.7, w=1.9)`
 - Raw request line: code block `(0.55, 5.85, 12.2, 0.95)` at 9.5 pt
 
-### End-to-end apply flow (slide 37)
+### End-to-end apply flow (slide 40)
 
 - Two columns `x=0.55` and `x=6.8`; four rows each
 - Row top `y = 1.8 + 1.22 * row`; badge `0.44`; text box width `5.55`
 
-### Pod lifecycle (slide 41)
+### Pod lifecycle (slide 44)
 
 - Four pills `w=2.5, h=1.05, y=2.0` at `x = 0.55, 3.75, 6.95, 10.15`
 - Arrows between pills at `y=2.4, w=0.45, h=0.25`
 - Detail panels `(0.55, 3.75, 5.9, 2.5)` and `(6.85, 3.75, 5.9, 2.5)`
 
-### Rolling update (slide 52)
+### Rolling update (slide 56)
 
 - Three panels `w=3.4, h=2.5, y=2.3` at `x = 0.75, 4.9, 9.05`
 - Pod squares `0.82 × 0.82` at `y=2.75`, step `0.98`, inset `0.35`

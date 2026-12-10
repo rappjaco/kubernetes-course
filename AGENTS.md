@@ -10,7 +10,7 @@ generated from Python:
 - **Module 0 — Containers with Docker**: a 28-slide primer with five demo breaks
   and five labs, including Docker Engine installation on Linux.
 - **Module 1 — Kubernetes, From the Ground Up: The API, the Node, and the Core
-  Objects**: a 65-slide deck, history-first and API-first.
+  Objects**: a 71-slide deck, history-first and API-first.
 
 Module 0 covers the container floor: what a container is, how Linux namespaces,
 cgroups, and filesystems make it work, and the Docker workflow to know before
@@ -96,8 +96,9 @@ The design system is shared across modules:
 - `content(deck, kicker, title)` draws the standard chrome: left accent bar,
   uppercase kicker, title, footer. Most slides start here.
 - `title_slide()` and `section_slide()` are the dark full-bleed variants.
-- `demo_slide()` is the dark demo-break variant: demo number, time, exercise
-  path, steps, and a terminal panel. Use it to pause teaching and run a lab.
+- `demo_slide()` is the dark break variant: number, time, exercise path, steps,
+  and a terminal panel. Use it to pause teaching and run a lab. Pass
+  `label="EXERCISE BREAK"` for a hands-on lab; the default is `DEMO BREAK`.
 - Rich text supports exactly two inline spans: `**bold**` and `` `code` ``.
   Single-asterisk emphasis is **not** parsed and will render literally.
 - `code_block()` draws a dark rounded panel with muted comment lines (`# ...`)
@@ -123,9 +124,10 @@ The design system is shared across modules:
   `PART 2 · NODES & CONTROL PLANE`, `PART 3 · CORE RESOURCES`, `CLOSE`.
   Section numbers `00`–`03`.
 - **Teach → demo rhythm:** after each major teaching block, insert a
-  `demo_slide` tied to a file under `modules/<module>/exercises/`. The demo
+  `demo_slide` tied to a file under `modules/<module>/exercises/`. The break
   pauses the lecture, points at the lab, and shows the terminal commands.
-  Module 0 uses five demo breaks.
+  Module 0 uses five demo breaks; Module 1 uses five `EXERCISE BREAK` slides
+  around the kind cluster.
 - Each concept slide makes one point. If a slide needs two diagrams plus
   bullets, split it.
 - Code samples are illustrative and short; do not paste multi-screen manifests.
@@ -138,7 +140,7 @@ Pass criteria for `check_layout.py`:
 
 - 0 off-page words
 - 0 overlapping text pairs
-- speaker notes on every slide (28/28 Module 0, 65/65 Module 1)
+- speaker notes on every slide (28/28 Module 0, 71/71 Module 1)
 - Edge warnings reviewed (they are usually the footer and are expected)
 
 Then open 3–5 rendered PNGs and inspect them: cover, a demo break, a diagram, a
@@ -156,9 +158,9 @@ visible to every agent working in this repository.
 
 - Module 0: complete (28 slides, five demo breaks, five labs in
   `modules/00-containers-with-docker/`).
-- Module 1: complete (65 slides, deck in
-  `modules/01-kubernetes-from-the-ground-up/slides/`).
-- Next: Module 1 labs (kubectl exercises, manifests, failure scenarios), then
+- Module 1: complete (71 slides, five kind-based exercise breaks, five labs in
+  `modules/01-kubernetes-from-the-ground-up/exercises/`).
+- Next: deeper Module 1 labs (more failure scenarios and manifests), then
   Module 2 in `modules/02-workloads-in-depth/` (StatefulSets,
   Ingress/NetworkPolicy, storage, RBAC, observability).
 - Not yet decided: license, PDF handout export, per-module release artifacts.
