@@ -1,11 +1,16 @@
 """Module 1: Kubernetes, From the Ground Up.
 
-Builds slides/kubernetes-module-1.pptx.
+Builds modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx.
 
 Run from anywhere:
-    python src/build_deck.py
+    python modules/01-kubernetes-from-the-ground-up/build.py
 """
+import sys
 from pathlib import Path
+
+MODULE_DIR = Path(__file__).resolve().parent
+ROOT = MODULE_DIR.parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 
 from deck_lib import (
     Deck, add_notes, arrow_down, arrow_right, bullets, card, code_block,
@@ -20,8 +25,7 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "slides" / "kubernetes-module-1.pptx"
+OUT = MODULE_DIR / "slides" / "kubernetes-module-1.pptx"
 
 deck = Deck()
 

@@ -6,16 +6,18 @@ description: Build and verify 16:9 course slide decks with python-pptx using thi
 # Course Slide Deck Builder
 
 How to author, build, and verify the course decks in this repository. This is the
-exact process that produced `slides/kubernetes-module-1.pptx` (63 slides).
+exact process that produced the Module 1 deck at
+`modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx`
+(63 slides).
 
-The deck is **generated from Python**. `src/deck_lib.py` is the design system;
-`src/build_deck.py` is the content. Never hand-edit the `.pptx` — edit the source
-and rebuild.
+The deck is **generated from Python**. `src/deck_lib.py` is the shared design
+system; each module's `build.py` is the content. Never hand-edit the `.pptx` —
+edit the source and rebuild.
 
 ## Non-negotiables
 
-1. **Source of truth is code.** All changes go into `src/`, then
-   `python src/build_deck.py` regenerates `slides/kubernetes-module-1.pptx`.
+1. **Source of truth is code.** All changes go into the module's `build.py` (or
+   `src/deck_lib.py`), then `make deck` regenerates every module deck.
 2. **Every slide has speaker notes.** Notes are teaching guidance (60–140 words),
    not a transcript: analogies, likely student questions, transition cues.
 3. **16:9, Arial, Consolas.** Arial is metric-compatible with Liberation Sans, so
@@ -36,9 +38,9 @@ make qa         # build, render, and run the full QA gate
 Individual targets:
 
 ```bash
-make deck       # rebuild slides/kubernetes-module-1.pptx
+make deck       # rebuild every deck under modules/*/slides/
 make render     # PDF + PNG previews in renders/
-make check      # layout and speaker-notes QA
+make check      # layout and speaker-notes QA, per deck
 ```
 
 `make` with no arguments lists all targets. The underlying commands are below if
@@ -52,15 +54,15 @@ a table) and check them by eye.
 | Path | Role |
 | --- | --- |
 | `src/deck_lib.py` | Theme, palette, text/bullet/code helpers, chrome, diagram primitives, tables |
-| `src/build_deck.py` | All Module 1 content, slide by slide, with speaker notes |
-| `slides/*.pptx` | Generated decks (committed for distribution) |
+| `modules/*/build.py` | One module's content, slide by slide, with speaker notes |
+| `modules/*/slides/*.pptx` | Generated decks (committed for distribution) |
 | `renders/` | PDF/PNG previews (gitignored, rebuildable) |
 | `AGENTS.md` | Repo context and contributor guardrails |
 
 ## Workflow: add or edit a slide
 
-1. **Open the right part of `src/build_deck.py`.** Slides are grouped by course
-   part (`PART 0` … `CLOSE`) with numbered comments.
+1. **Open the right part of the module's `build.py`.** Slides are grouped by
+   course part (`PART 0` … `CLOSE`) with numbered comments.
 2. **Pick an archetype** (see below) and copy the nearest existing slide.
 3. **Keep the chrome consistent.** Use `content(deck, kicker, title)` for every
    normal slide; it draws the accent bar, kicker, title, and footer.
@@ -88,21 +90,30 @@ Keep one idea per slide. If a slide needs two visuals plus bullets, split it.
 
 ## Workflow: a new module
 
-1. Create `src/build_module2.py` (copy the structure of `build_deck.py`).
-2. Change `OUT` to `slides/kubernetes-module-2.pptx` and update the title slide.
-3. Reuse the same kickers/part structure and the same QA gate.
-4. Update `README.md` (outline + status) and `AGENTS.md` (status/roadmap).
-5. Keep the deck in the same visual language — do not fork the theme.
+1. Create `modules/NN-<slug>/build.py` and a `slides/` subdirectory.
+2. Copy the Module 1 build script's header, including the `sys.path` bootstrap
+   that imports `src/deck_lib.py`, and point `OUT` at
+   `modules/NN-<slug>/slides/kubernetes-module-N.pptx`.
+3. Update the title slide, content, and speaker notes; reuse the same
+   kickers/part structure.
+4. Keep the deck in the same visual language — do not fork the theme.
+5. Run `make qa`. The `deck`, `render`, and `check` targets discover the new
+   module automatically.
+6. Update `README.md` (outline + status) and `AGENTS.md` (status/roadmap).
 
 ## Verification gate
 
 Run both scripts, then look at images:
 
 ```bash
-bash .agents/skills/course-slide-deck/scripts/render_deck.sh slides/kubernetes-module-1.pptx renders
+bash .agents/skills/course-slide-deck/scripts/render_deck.sh \
+    modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx renders
 python .agents/skills/course-slide-deck/scripts/check_layout.py \
-    renders/kubernetes-module-1.pdf --pptx slides/kubernetes-module-1.pptx
+    renders/kubernetes-module-1.pdf \
+    --pptx modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx
 ```
+
+`make qa` runs both steps for every module in one go.
 
 Pass criteria:
 

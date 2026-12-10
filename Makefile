@@ -2,18 +2,16 @@
 #
 #   make            list targets
 #   make setup      create .venv and install dependencies
-#   make deck       rebuild slides/kubernetes-module-1.pptx
-#   make render     render PDF + PNG previews into renders/
-#   make check      structural layout and speaker-notes QA
+#   make deck       rebuild every module deck under modules/*/slides/
+#   make render     render each deck to PDF + PNG previews in renders/
+#   make check      structural layout and speaker-notes QA for every deck
 #   make qa         deck + render + check (full gate)
 #   make clean      remove rendered previews
 
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
-DECK    := slides/kubernetes-module-1.pptx
+MODULES := $(sort $(wildcard modules/*/build.py))
 RENDERS := renders
-BASE    := kubernetes-module-1
-PDF     := $(RENDERS)/$(BASE).pdf
 SKILL   := .agents/skills/course-slide-deck
 
 .DEFAULT_GOAL := help
@@ -23,7 +21,7 @@ SKILL   := .agents/skills/course-slide-deck
 help:
 	@echo "Targets:"
 	@echo "  make setup    Create .venv and install dependencies"
-	@echo "  make deck     Rebuild $(DECK) from src/"
+	@echo "  make deck     Rebuild every deck under modules/*/slides/"
 	@echo "  make render   Render PDF + PNG previews into $(RENDERS)/"
 	@echo "  make check    Run layout and speaker-notes QA"
 	@echo "  make qa       deck + render + check (full gate)"
@@ -37,16 +35,30 @@ setup:
 deck:
 	@$(PYTHON) -c "import pptx" 2>/dev/null || \
 		(echo "python-pptx is not installed. Run 'make setup' first." >&2; exit 1)
-	$(PYTHON) src/build_deck.py
+	@set -e; modules='$(MODULES)'; \
+	if [ -z "$$modules" ]; then \
+		echo "No modules/*/build.py found." >&2; exit 1; \
+	fi; \
+	for module in $$modules; do \
+		echo "==> $$module"; \
+		$(PYTHON) "$$module"; \
+	done
 
-$(PDF): $(DECK)
-	bash $(SKILL)/scripts/render_deck.sh $(DECK) $(RENDERS)
+render: deck
+	@set -e; for deck in modules/*/slides/*.pptx; do \
+		[ -e "$$deck" ] || continue; \
+		echo "==> $$deck"; \
+		bash $(SKILL)/scripts/render_deck.sh "$$deck" $(RENDERS); \
+	done
 
-render: $(PDF)
-	@echo "Rendered: $(PDF)"
-
-check: $(PDF)
-	$(PYTHON) $(SKILL)/scripts/check_layout.py $(PDF) --pptx $(DECK)
+check: render
+	@set -e; for deck in modules/*/slides/*.pptx; do \
+		[ -e "$$deck" ] || continue; \
+		base=$$(basename "$$deck" .pptx); \
+		pdf=$(RENDERS)/$$base.pdf; \
+		echo "==> $$base"; \
+		$(PYTHON) $(SKILL)/scripts/check_layout.py "$$pdf" --pptx "$$deck"; \
+	done
 
 qa: deck render check
 

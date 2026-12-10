@@ -93,10 +93,13 @@ object in a control loop* — before touching a single YAML file.
 │           ├── SKILL.md
 │           ├── reference.md
 │           └── scripts/
-├── slides/                 # generated presentations
+├── modules/
+│   └── 01-kubernetes-from-the-ground-up/
+│       ├── build.py        # Module 1 content + assembly
+│       └── slides/
+│           └── kubernetes-module-1.pptx
 └── src/
-    ├── deck_lib.py         # theme, layout helpers, diagram primitives
-    └── build_deck.py       # Module 1 content + assembly
+    └── deck_lib.py         # theme, layout helpers, diagram primitives
 ```
 
 ## Building the slides
@@ -105,7 +108,7 @@ Requires Python 3.10+.
 
 ```bash
 make setup    # create .venv and install python-pptx
-make deck     # rebuild slides/kubernetes-module-1.pptx
+make deck     # rebuild every deck under modules/*/slides/
 make render   # PDF + PNG previews in renders/
 make check    # layout and speaker-notes QA
 make qa       # deck + render + check (the full gate)
@@ -114,13 +117,34 @@ make qa       # deck + render + check (the full gate)
 Run `make` with no arguments to list targets. The raw commands are documented in
 [`AGENTS.md`](AGENTS.md) if you prefer to run them directly.
 
-The deck is written to `slides/kubernetes-module-1.pptx`. To preview it as images
-(requires LibreOffice and poppler), use the skill's render script:
+The Module 1 deck is written to
+`modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx`. To
+preview it as images (requires LibreOffice and poppler), use the skill's render
+script:
 
 ```bash
 bash .agents/skills/course-slide-deck/scripts/render_deck.sh \
-    slides/kubernetes-module-1.pptx renders
+    modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx renders
 ```
+
+## Adding a module
+
+Each course module is one folder under `modules/`, containing its generator and
+its generated deck:
+
+```
+modules/
+  02-workloads-in-depth/
+    build.py
+    slides/
+      kubernetes-module-2.pptx
+```
+
+Copy `modules/01-kubernetes-from-the-ground-up/build.py`, update the module
+docstring and the `OUT` filename, and keep importing the shared design system
+from `src/deck_lib.py`. The `deck`, `render`, and `check` targets discover every
+`modules/*/build.py` automatically. Deck basenames must stay unique, because
+renders are named after the `.pptx` file.
 
 ## Contributing
 
@@ -137,6 +161,6 @@ which includes:
 
 ## Status
 
-Module 1 deck complete: 63 slides with speaker notes, in `slides/`. Labs and
-Modules 2+ (workloads in depth, networking, storage, security, operations) to
-follow.
+Module 1 deck complete: 63 slides with speaker notes, in
+`modules/01-kubernetes-from-the-ground-up/slides/`. Labs and Modules 2+
+(workloads in depth, networking, storage, security, operations) to follow.

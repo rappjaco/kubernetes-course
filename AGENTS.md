@@ -18,8 +18,8 @@ experience is assumed. Tone is technical but plain — no marketing language.
 
 ## Ground rules
 
-1. **The `.pptx` is a build artifact.** Edit `src/`, then rebuild with
-   `python src/build_deck.py`. Never hand-edit slides.
+1. **The `.pptx` is a build artifact.** Edit the module's `build.py` (or
+   `src/deck_lib.py`), then rebuild with `make deck`. Never hand-edit slides.
 2. **Every slide has speaker notes.** Notes are teaching guidance (60–140
    words): analogies, likely questions, transitions. Not a script.
 3. **Accuracy beats polish.** Dates, version numbers, defaults, and API names
@@ -35,9 +35,9 @@ experience is assumed. Tone is technical but plain — no marketing language.
 
 ```bash
 make setup     # one-time: create .venv and install dependencies
-make deck      # rebuild slides/kubernetes-module-1.pptx
+make deck      # rebuild every deck under modules/*/slides/
 make render    # PDF + PNG previews in renders/ (LibreOffice + poppler)
-make check     # structural QA + speaker-notes coverage
+make check     # structural QA + speaker-notes coverage, per deck
 make qa        # deck + render + check, the full gate
 ```
 
@@ -45,11 +45,12 @@ Raw commands, if `make` is unavailable:
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-python src/build_deck.py
+python modules/01-kubernetes-from-the-ground-up/build.py
 bash .agents/skills/course-slide-deck/scripts/render_deck.sh \
-    slides/kubernetes-module-1.pptx renders
+    modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx renders
 python .agents/skills/course-slide-deck/scripts/check_layout.py \
-    renders/kubernetes-module-1.pdf --pptx slides/kubernetes-module-1.pptx
+    renders/kubernetes-module-1.pdf \
+    --pptx modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx
 ```
 
 ## Repository map
@@ -58,13 +59,23 @@ python .agents/skills/course-slide-deck/scripts/check_layout.py \
 | --- | --- |
 | `Makefile` | Build and QA entry points: `setup`, `deck`, `render`, `check`, `qa`, `clean` |
 | `src/deck_lib.py` | Design system: palette, richtext, bullets, code blocks, slide chrome, diagrams, tables |
-| `src/build_deck.py` | All Module 1 content and speaker notes, slide by slide |
-| `slides/kubernetes-module-1.pptx` | Generated deck (committed for distribution) |
+| `modules/<NN>-<slug>/build.py` | One module's content and speaker notes, slide by slide |
+| `modules/<NN>-<slug>/slides/*.pptx` | Generated decks (committed for distribution) |
 | `renders/` | PDF/PNG previews (gitignored, rebuildable) |
 | `.agents/skills/course-slide-deck/` | Reusable deck-building skill: process, reference, scripts |
 | `README.md` | Public-facing course outline and build instructions |
 
 ## How the deck is built
+
+Each module folder holds its generator and its generated deck:
+
+- `modules/<NN>-<slug>/build.py` — content and assembly; adds `src/` to
+  `sys.path` so it can import the shared `deck_lib`.
+- `modules/<NN>-<slug>/slides/<name>.pptx` — the built deck, committed.
+- `make deck` discovers every `modules/*/build.py`; `make render` and
+  `make check` operate on every `modules/*/slides/*.pptx`.
+
+The design system is shared across modules:
 
 - `Deck` wraps `python-pptx`, holds a 1-based slide counter, and saves the file.
 - `content(deck, kicker, title)` draws the standard chrome: left accent bar,
@@ -120,7 +131,9 @@ visible to every agent working in this repository.
 
 ## Status and roadmap
 
-- Module 1: complete (63 slides, deck in `slides/`).
+- Module 1: complete (63 slides, deck in
+  `modules/01-kubernetes-from-the-ground-up/slides/`).
 - Next: Module 1 labs (kubectl exercises, manifests, failure scenarios), then
-  Module 2 (StatefulSets, Ingress/NetworkPolicy, storage, RBAC, observability).
+  Module 2 in `modules/02-workloads-in-depth/` (StatefulSets,
+  Ingress/NetworkPolicy, storage, RBAC, observability).
 - Not yet decided: license, PDF handout export, per-module release artifacts.

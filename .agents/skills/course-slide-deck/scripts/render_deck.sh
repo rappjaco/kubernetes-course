@@ -4,6 +4,9 @@
 # Usage:
 #   render_deck.sh <deck.pptx> [output-dir]
 #
+# PNGs are prefixed with the deck name, so several modules can share an
+# output directory without overwriting each other's previews.
+#
 # Requires LibreOffice (soffice) and poppler (pdftoppm).
 
 set -euo pipefail
@@ -31,11 +34,12 @@ done
 mkdir -p "$OUT"
 BASE="$(basename "$PPTX" .pptx)"
 PDF="$OUT/$BASE.pdf"
+PNG_PREFIX="$OUT/$BASE-slide"
 
-rm -f "$PDF" "$OUT"/slide-*.png
+rm -f "$PDF" "$PNG_PREFIX"-*.png
 
 soffice --headless --convert-to pdf --outdir "$OUT" "$PPTX" >/dev/null
-pdftoppm -png -r 90 "$PDF" "$OUT/slide"
+pdftoppm -png -r 90 "$PDF" "$PNG_PREFIX"
 
 echo "PDF:  $PDF"
-echo "PNGs: $OUT/slide-*.png"
+echo "PNGs: $PNG_PREFIX-*.png"
