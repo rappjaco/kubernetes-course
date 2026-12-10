@@ -29,20 +29,20 @@ and rebuild.
 
 ```bash
 cd <repo root>
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-python src/build_deck.py
-
-# render to PDF + PNG for inspection
-bash .agents/skills/course-slide-deck/scripts/render_deck.sh \
-    slides/kubernetes-module-1.pptx renders
-
-# structural QA: off-page text, text-on-text collisions, missing notes
-python .agents/skills/course-slide-deck/scripts/check_layout.py \
-    renders/kubernetes-module-1.pdf --pptx slides/kubernetes-module-1.pptx
+make setup      # one-time: .venv + python-pptx
+make qa         # build, render, and run the full QA gate
 ```
+
+Individual targets:
+
+```bash
+make deck       # rebuild slides/kubernetes-module-1.pptx
+make render     # PDF + PNG previews in renders/
+make check      # layout and speaker-notes QA
+```
+
+`make` with no arguments lists all targets. The underlying commands are below if
+the Makefile is not available.
 
 Then open 3–5 PNGs from `renders/` (cover, a timeline, a diagram, a code slide,
 a table) and check them by eye.

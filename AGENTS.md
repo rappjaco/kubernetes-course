@@ -34,19 +34,20 @@ experience is assumed. Tone is technical but plain — no marketing language.
 ## Commands
 
 ```bash
-# one-time setup
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+make setup     # one-time: create .venv and install dependencies
+make deck      # rebuild slides/kubernetes-module-1.pptx
+make render    # PDF + PNG previews in renders/ (LibreOffice + poppler)
+make check     # structural QA + speaker-notes coverage
+make qa        # deck + render + check, the full gate
+```
 
-# build the deck
+Raw commands, if `make` is unavailable:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 python src/build_deck.py
-
-# render previews (LibreOffice + poppler required)
 bash .agents/skills/course-slide-deck/scripts/render_deck.sh \
     slides/kubernetes-module-1.pptx renders
-
-# structural QA + notes coverage
 python .agents/skills/course-slide-deck/scripts/check_layout.py \
     renders/kubernetes-module-1.pdf --pptx slides/kubernetes-module-1.pptx
 ```
@@ -55,6 +56,7 @@ python .agents/skills/course-slide-deck/scripts/check_layout.py \
 
 | Path | Purpose |
 | --- | --- |
+| `Makefile` | Build and QA entry points: `setup`, `deck`, `render`, `check`, `qa`, `clean` |
 | `src/deck_lib.py` | Design system: palette, richtext, bullets, code blocks, slide chrome, diagrams, tables |
 | `src/build_deck.py` | All Module 1 content and speaker notes, slide by slide |
 | `slides/kubernetes-module-1.pptx` | Generated deck (committed for distribution) |

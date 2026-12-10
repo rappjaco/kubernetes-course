@@ -85,6 +85,7 @@ object in a control loop* — before touching a single YAML file.
 .
 ├── README.md
 ├── AGENTS.md               # repo context and contributor guardrails
+├── Makefile                # build and QA entry points
 ├── requirements.txt
 ├── .agents/
 │   └── skills/
@@ -103,11 +104,15 @@ object in a control loop* — before touching a single YAML file.
 Requires Python 3.10+.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python src/build_deck.py
+make setup    # create .venv and install python-pptx
+make deck     # rebuild slides/kubernetes-module-1.pptx
+make render   # PDF + PNG previews in renders/
+make check    # layout and speaker-notes QA
+make qa       # deck + render + check (the full gate)
 ```
+
+Run `make` with no arguments to list targets. The raw commands are documented in
+[`AGENTS.md`](AGENTS.md) if you prefer to run them directly.
 
 The deck is written to `slides/kubernetes-module-1.pptx`. To preview it as images
 (requires LibreOffice and poppler), use the skill's render script:
