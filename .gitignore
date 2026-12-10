@@ -1,0 +1,12 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Generated previews (rebuildable from the .pptx)
+renders/
+*.pdf
+
+# OS noise
+.DS_Store
+Thumbs.db
