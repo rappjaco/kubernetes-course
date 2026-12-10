@@ -112,5 +112,6 @@ pdftoppm -png -r 90 renders/kubernetes-module-1.pdf renders/slide
 
 ## Status
 
-Module 1 deck in progress. Labs and Modules 2+ (workloads in depth, networking,
-storage, security, operations) to follow.
+Module 1 deck complete: 63 slides with speaker notes, in `slides/`. Labs and
+Modules 2+ (workloads in depth, networking, storage, security, operations) to
+follow.
