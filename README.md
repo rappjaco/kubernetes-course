@@ -84,7 +84,14 @@ object in a control loop* — before touching a single YAML file.
 ```
 .
 ├── README.md
+├── AGENTS.md               # repo context and contributor guardrails
 ├── requirements.txt
+├── .agents/
+│   └── skills/
+│       └── course-slide-deck/    # reusable deck-building skill
+│           ├── SKILL.md
+│           ├── reference.md
+│           └── scripts/
 ├── slides/                 # generated presentations
 └── src/
     ├── deck_lib.py         # theme, layout helpers, diagram primitives
@@ -103,12 +110,25 @@ python src/build_deck.py
 ```
 
 The deck is written to `slides/kubernetes-module-1.pptx`. To preview it as images
-(requires LibreOffice and poppler):
+(requires LibreOffice and poppler), use the skill's render script:
 
 ```bash
-soffice --headless --convert-to pdf --outdir renders slides/kubernetes-module-1.pptx
-pdftoppm -png -r 90 renders/kubernetes-module-1.pdf renders/slide
+bash .agents/skills/course-slide-deck/scripts/render_deck.sh \
+    slides/kubernetes-module-1.pptx renders
 ```
+
+## Contributing
+
+Agents and contributors should start with [`AGENTS.md`](AGENTS.md) for the
+repo's context, invariants, and QA gate. The deck-building process itself is
+packaged as a project skill in
+[`.agents/skills/course-slide-deck/`](.agents/skills/course-slide-deck/SKILL.md),
+which includes:
+
+- the slide design system and content conventions (`SKILL.md`, `reference.md`)
+- `scripts/render_deck.sh` to render a deck to PDF + PNG previews
+- `scripts/check_layout.py` for automated overflow, collision, and
+  speaker-notes checks
 
 ## Status
 
