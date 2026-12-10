@@ -394,7 +394,7 @@ def num_badge(slide, x, y, d, n, fill=ACCENT, color=WHITE, size=14):
     return sp
 
 
-def timeline(slide, events, y_mid=3.75, x0=1.5, x1=11.85):
+def timeline(slide, events, y_mid=3.75, x0=1.6, x1=11.75):
     """events: list of (year, label, sub). Alternating above/below."""
     rect(slide, x0, y_mid - 0.012, x1 - x0, 0.024, fill=LINE)
     n = len(events)
@@ -406,22 +406,22 @@ def timeline(slide, events, y_mid=3.75, x0=1.5, x1=11.85):
         up = i % 2 == 0
         if up:
             if sub:
-                text(slide, cx - 1.18, y_mid - 1.66, 2.36, 0.55, sub,
-                     size=9.3, color=MUTED, align=PP_ALIGN.CENTER)
+                text(slide, cx - 1.1, y_mid - 1.66, 2.2, 0.55, sub,
+                     size=9.2, color=MUTED, align=PP_ALIGN.CENTER)
             text(slide, cx - 1.05, y_mid - 0.98, 2.1, 0.34, year, size=19,
                  bold=True, color=ACCENT, align=PP_ALIGN.CENTER)
-            text(slide, cx - 1.18, y_mid - 0.66, 2.36, 0.5, label, size=11.5,
+            text(slide, cx - 1.1, y_mid - 0.66, 2.2, 0.5, label, size=11.2,
                  bold=True, color=INK, align=PP_ALIGN.CENTER,
                  line_spacing=1.0)
         else:
             text(slide, cx - 1.05, y_mid + 0.2, 2.1, 0.34, year, size=19,
                  bold=True, color=ACCENT, align=PP_ALIGN.CENTER)
-            text(slide, cx - 1.18, y_mid + 0.52, 2.36, 0.5, label, size=11.5,
+            text(slide, cx - 1.1, y_mid + 0.52, 2.2, 0.5, label, size=11.2,
                  bold=True, color=INK, align=PP_ALIGN.CENTER,
                  line_spacing=1.0)
             if sub:
-                text(slide, cx - 1.18, y_mid + 1.04, 2.36, 0.55, sub,
-                     size=9.3, color=MUTED, align=PP_ALIGN.CENTER)
+                text(slide, cx - 1.1, y_mid + 1.04, 2.2, 0.55, sub,
+                     size=9.2, color=MUTED, align=PP_ALIGN.CENTER)
 
 
 def table(slide, x, y, w, rows, col_widths, row_h=0.42, header_fill=INK,
