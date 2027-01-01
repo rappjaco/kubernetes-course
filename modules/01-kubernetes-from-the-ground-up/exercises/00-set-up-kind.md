@@ -1,11 +1,11 @@
-# Exercise 00 — Set up kind and kubectl
+# Exercise 00 — Set up kubectl, kind, and k9s
 
 **Exercise break:** 00 · **Time:** 10 minutes
 
 ## Goal
 
-Install `kubectl` and kind inside Ubuntu, and confirm that both work alongside
-Docker Engine.
+Install `kubectl`, kind, and k9s inside Ubuntu, and confirm that they work
+alongside Docker Engine.
 
 ## Prerequisites
 
@@ -54,14 +54,34 @@ sudo install -m 0755 kind /usr/local/bin/kind
 rm -f kubectl kubectl.sha256 kind
 ```
 
-## Step 4 — Verify everything
+## Step 4 — Install k9s
+
+k9s is a terminal interface for browsing and managing a cluster. This course
+uses k9s **v0.60.0**:
+
+```bash
+K9S_VERSION="v0.60.0"
+K9S_URL="https://github.com/derailed/k9s/releases/download/${K9S_VERSION}"
+curl -fLO "${K9S_URL}/k9s_Linux_${ARCH}.tar.gz"
+curl -fLO "${K9S_URL}/checksums.sha256"
+grep " k9s_Linux_${ARCH}.tar.gz$" checksums.sha256 | sha256sum --check
+tar -xzf "k9s_Linux_${ARCH}.tar.gz" k9s
+sudo install -m 0755 k9s /usr/local/bin/k9s
+rm -f k9s "k9s_Linux_${ARCH}.tar.gz" checksums.sha256
+```
+
+The checksum line must end in `OK`. If it does not, stop and download the files
+again.
+
+## Step 5 — Verify everything
 
 ```bash
 hash -r
-type kubectl kind
+type kubectl kind k9s
 docker info --format '{{.OperatingSystem}}'
 kind version
 kubectl version --client
+k9s version
 ```
 
 All of these must succeed, and `docker info` must print your Ubuntu release. No
@@ -70,8 +90,10 @@ tool path should start with `/mnt/c/`.
 ## Checkpoint
 
 - [ ] `kubectl: OK` appeared when you checked the download.
-- [ ] `kind version` and `kubectl version --client` work.
+- [ ] `kind version`, `kubectl version --client`, and `k9s version` work.
 - [ ] `docker info` reports your Ubuntu release.
 - [ ] No tool path starts with `/mnt/c/`.
 
-Next: [exercise 01](01-build-a-kind-cluster.md) builds the cluster.
+Next: [exercise 01](01-build-a-kind-cluster.md) builds the cluster. After that,
+run `k9s --context kind-course` to browse it. Type `:q` and press `Enter` to
+quit.

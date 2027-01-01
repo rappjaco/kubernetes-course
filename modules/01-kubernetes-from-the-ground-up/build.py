@@ -723,29 +723,31 @@ add_notes(s, "kind stands for Kubernetes IN Docker. It creates one Docker "
 
 # 21 -- exercise 0 setup ---------------------------------------------------
 s = demo_slide(
-    deck, "00", "10 MIN", "Set up kind and kubectl",
+    deck, "00", "10 MIN", "Set up kubectl, kind, and k9s",
     "exercises/00-set-up-kind.md",
     [
         "In Ubuntu, check your processor architecture.",
         "Install `kubectl` and verify its checksum.",
-        "Install kind v0.33.0 from its release binary.",
-        "Confirm both tools run and Docker reports Ubuntu.",
+        "Install kind v0.33.0 and k9s v0.60.0 from their releases.",
+        "Confirm all three run and Docker reports Ubuntu.",
     ],
     [
         "$ dpkg --print-architecture",
-        "$ type kubectl kind",
+        "$ type kubectl kind k9s",
         "$ kind version",
         "$ kubectl version --client",
+        "$ k9s version",
     ],
     label="EXERCISE BREAK",
 )
-add_notes(s, "Pause and install the tools before building anything. Both are "
+add_notes(s, "Pause and install the tools before building anything. All three are "
              "single binaries that go in /usr/local/bin. Use the Linux "
              "versions inside Ubuntu: Windows builds use a different "
              "kubeconfig and will not see the cluster. The exercise file has "
              "the download commands, including the checksum step for kubectl. "
              "If a tool path starts with /mnt/c, the student is picking up a "
-             "Windows copy. Docker from Module 0 must already work without "
+             "Windows copy. k9s is a terminal view of the cluster, useful once "
+             "it exists. Docker from Module 0 must already work without "
              "sudo.")
 
 # 22 -- exercise 1 kind cluster --------------------------------------------

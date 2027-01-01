@@ -22,7 +22,7 @@ Run every command in the **Ubuntu** terminal unless a step says PowerShell. Keep
 an Ubuntu terminal open while the cluster exists: WSL can stop an idle
 distribution, which stops the cluster.
 
-## Install kind and kubectl
+## Install kubectl, kind, and k9s
 
 Start with [exercise 00](00-set-up-kind.md).
 
@@ -30,7 +30,7 @@ Start with [exercise 00](00-set-up-kind.md).
 
 | Exercise | Break | Time | What you do |
 | --- | --- | --- | --- |
-| [00 — Set up kind and kubectl](00-set-up-kind.md) | 00 | 10 min | Install `kubectl` and kind inside Ubuntu and verify them. |
+| [00 — Set up kubectl, kind, and k9s](00-set-up-kind.md) | 00 | 10 min | Install `kubectl`, kind, and k9s inside Ubuntu and verify them. |
 | [01 — Build a kind cluster](01-build-a-kind-cluster.md) | 01 | 15 min | Create a three-node cluster, verify nodes, and keep it for the rest of the module. |
 | [02 — Tour the API](02-tour-the-api.md) | 02 | 12 min | Discover API resources, apply a Pod manifest, and inspect the result. |
 | [03 — Inspect the cluster](03-inspect-the-cluster.md) | 03 | 12 min | See kind nodes as Docker containers and control-plane Pods through `kubectl` and `crictl`. |
