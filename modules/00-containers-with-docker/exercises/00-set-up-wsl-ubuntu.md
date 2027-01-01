@@ -40,8 +40,8 @@ This lab uses two shells. Each code block says which one it needs.
 
 - Windows 11, or Windows 10 version 2004 (build 19041) or later.
 - Administrator rights for the first install.
-- Hardware virtualization enabled. In Task Manager, **Performance > CPU** should
-  show **Virtualization: Enabled**.
+- Hardware virtualisation enabled. In Task Manager, **Performance > CPU** should
+  show **Virtualisation: Enabled**.
 - 16 GB of RAM recommended. By default WSL 2 can use up to half of the
   machine's memory, and Module 1 needs about 4 GB.
 
@@ -224,11 +224,11 @@ wsl --install -d Ubuntu-26.04
 wsl --install --web-download -d Ubuntu-26.04
 ```
 
-**Error `0x80370102`, or a message about virtualization**
+**Error `0x80370102`, or a message about virtualisation**
 
-Enable virtualization (Intel VT-x or AMD-V/SVM) in the computer's BIOS/UEFI
+Enable virtualisation (Intel VT-x or AMD-V/SVM) in the computer's BIOS/UEFI
 settings. If Windows itself runs in a virtual machine, that VM needs nested
-virtualization.
+virtualisation.
 
 **PID 1 is not `systemd`**
 

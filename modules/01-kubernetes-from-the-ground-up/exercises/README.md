@@ -24,58 +24,13 @@ distribution, which stops the cluster.
 
 ## Install kind and kubectl
 
-Install the Linux versions inside Ubuntu. Windows versions of these tools use a
-different kubeconfig and will not see the cluster by default.
-
-First, pick the right build for your processor (`amd64` for most PCs, `arm64`
-for Windows on Arm):
-
-```bash
-ARCH="$(dpkg --print-architecture)"
-echo "$ARCH"
-cd /tmp
-```
-
-Install `kubectl` from the official Kubernetes release:
-
-```bash
-KUBECTL_VERSION="$(curl -fsSL https://dl.k8s.io/release/stable.txt)"
-curl -fLO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl"
-curl -fLO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl.sha256"
-echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
-sudo install -m 0755 kubectl /usr/local/bin/kubectl
-```
-
-The checksum line must print `kubectl: OK`. If it does not, stop and download
-the file again.
-
-Install kind from its release binary. This course uses kind **v0.33.0**:
-
-```bash
-KIND_VERSION="v0.33.0"
-curl -fLo kind \
-    "https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-${ARCH}"
-sudo install -m 0755 kind /usr/local/bin/kind
-rm -f kubectl kubectl.sha256 kind
-```
-
-### Verify everything
-
-```bash
-hash -r
-type kubectl kind
-docker info --format '{{.OperatingSystem}}'
-kind version
-kubectl version --client
-```
-
-All of these must succeed, and `docker info` must print your Ubuntu release. No
-tool path should start with `/mnt/c/`.
+Start with [exercise 00](00-set-up-kind.md).
 
 ## Exercise index
 
 | Exercise | Break | Time | What you do |
 | --- | --- | --- | --- |
+| [00 — Set up kind and kubectl](00-set-up-kind.md) | 00 | 10 min | Install `kubectl` and kind inside Ubuntu and verify them. |
 | [01 — Build a kind cluster](01-build-a-kind-cluster.md) | 01 | 15 min | Create a three-node cluster, verify nodes, and keep it for the rest of the module. |
 | [02 — Tour the API](02-tour-the-api.md) | 02 | 12 min | Discover API resources, apply a Pod manifest, and inspect the result. |
 | [03 — Inspect the cluster](03-inspect-the-cluster.md) | 03 | 12 min | See kind nodes as Docker containers and control-plane Pods through `kubectl` and `crictl`. |

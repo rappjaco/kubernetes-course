@@ -10,7 +10,7 @@ generated from Python:
 - **Module 0 — Containers with Docker**: a 33-slide primer with six demo breaks
   and six labs, including WSL 2, Ubuntu, and Docker Engine installation.
 - **Module 1 — Kubernetes, From the Ground Up: The API, the Node, and the Core
-  Objects**: a 71-slide deck, history-first and API-first.
+  Objects**: a 70-slide deck, history-first and API-first.
 
 Module 0 covers the container floor: what a container is, how Linux namespaces,
 cgroups, and filesystems make it work, and the Docker workflow to know before
@@ -129,7 +129,7 @@ The design system is shared across modules:
 - **Teach → demo rhythm:** after each major teaching block, insert a
   `demo_slide` tied to a file under `modules/<module>/exercises/`. The break
   pauses the lecture, points at the lab, and shows the terminal commands.
-  Module 0 uses six demo breaks (00–05); Module 1 uses five `EXERCISE BREAK` slides
+  Module 0 uses six demo breaks (00–05); Module 1 uses six `EXERCISE BREAK` slides (setup, then five kind labs)
   around the kind cluster.
 - Each concept slide makes one point. If a slide needs two diagrams plus
   bullets, split it.
@@ -143,7 +143,7 @@ Pass criteria for `check_layout.py`:
 
 - 0 off-page words
 - 0 overlapping text pairs
-- speaker notes on every slide (33/33 Module 0, 71/71 Module 1)
+- speaker notes on every slide (33/33 Module 0, 70/70 Module 1)
 - Edge warnings reviewed (they are usually the footer and are expected)
 
 Then open 3–5 rendered PNGs and inspect them: cover, a demo break, a diagram, a
@@ -161,7 +161,7 @@ visible to every agent working in this repository.
 
 - Module 0: complete (33 slides, six demo breaks, six labs in
   `modules/00-containers-with-docker/`).
-- Module 1: complete (71 slides, five kind-based exercise breaks, five labs in
+- Module 1: complete (70 slides, six exercise breaks, six labs in
   `modules/01-kubernetes-from-the-ground-up/exercises/`).
 - Next: deeper Module 1 labs (more failure scenarios and manifests), then
   Module 2 in `modules/02-workloads-in-depth/` (StatefulSets,

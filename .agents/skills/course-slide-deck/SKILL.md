@@ -7,8 +7,8 @@ description: Build and verify 16:9 course slide decks with python-pptx using thi
 
 How to author, build, and verify the course decks in this repository. The
 pipeline produced both the Module 0 Docker primer (33 slides, six demo breaks,
-six labs) and the Module 1 Kubernetes deck (71 slides, five kind-based exercise
-breaks, five labs).
+six labs) and the Module 1 Kubernetes deck (70 slides, six exercise
+breaks, six labs).
 
 The deck is **generated from Python**. `src/deck_lib.py` is the shared design
 system; each module's `build.py` is the content. Never hand-edit the `.pptx` —
@@ -19,10 +19,10 @@ edit the source and rebuild.
 | Module | Deck | Slides | Hands-on |
 | --- | --- | --- | --- |
 | 00 — Containers with Docker | `modules/00-containers-with-docker/slides/kubernetes-module-0-containers.pptx` | 33 | `modules/00-containers-with-docker/exercises/` (6 labs) |
-| 01 — Kubernetes, From the Ground Up | `modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx` | 71 | `modules/01-kubernetes-from-the-ground-up/exercises/` (5 labs) |
+| 01 — Kubernetes, From the Ground Up | `modules/01-kubernetes-from-the-ground-up/slides/kubernetes-module-1.pptx` | 70 | `modules/01-kubernetes-from-the-ground-up/exercises/` (6 labs) |
 
 Module 0 uses a **teach → demo** rhythm: three teaching parts and six dark
-`demo_slide` breaks. Module 1 is a teaching deck with section dividers and five
+`demo_slide` breaks. Module 1 is a teaching deck with section dividers and six
 `EXERCISE BREAK` slides built around a kind cluster. Both share the same palette,
 chrome, typography, and speaker-notes standard.
 

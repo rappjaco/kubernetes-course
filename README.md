@@ -143,7 +143,7 @@ Three parts, six demo breaks. Each demo maps to a lab in
 
 ### Hands-on exercises
 
-Five exercise breaks build a three-node kind cluster and use it throughout the
+Six exercise breaks build a three-node kind cluster and use it throughout the
 module:
 
 - 01 — Build a kind cluster
@@ -177,7 +177,7 @@ The labs are in
 │   │       └── kubernetes-module-0-containers.pptx
 │   └── 01-kubernetes-from-the-ground-up/
 │       ├── build.py        # Module 1 content + assembly
-│       ├── exercises/      # five kind-based labs
+│       ├── exercises/      # setup lab and five kind-based labs
 │       └── slides/
 │           └── kubernetes-module-1.pptx
 └── src/
@@ -259,8 +259,8 @@ which includes:
 ## Status
 
 Module 0 complete: 33 slides with speaker notes, six demo breaks, and six labs
-in `modules/00-containers-with-docker/`. Module 1 complete: 71 slides with
-speaker notes, five kind-based exercise breaks, and five labs in
+in `modules/00-containers-with-docker/`. Module 1 complete: 70 slides with
+speaker notes, six exercise breaks, and six labs in
 `modules/01-kubernetes-from-the-ground-up/exercises/`. Deeper Module 1 labs and
 Modules 2+ (workloads in depth, networking, storage, security, operations) to
 follow.

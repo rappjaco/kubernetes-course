@@ -191,11 +191,11 @@ rect(s, 7.1, 5.35, 5.4, 0.55, fill=ACCENT,
 text(s, 7.25, 5.48, 5.1, 0.3, "Host kernel (shared by every container)",
      size=10, bold=True, color=WHITE)
 text(s, 0.55, 6.4, 12.2, 0.35,
-     "VMs virtualize hardware. Containers virtualize what a process sees.",
+     "VMs virtualise hardware. Containers virtualise what a process sees.",
      size=11.5, color=MUTED, align=PP_ALIGN.CENTER)
 add_notes(s, "The diagram is the whole comparison. On the left, every VM "
              "carries a guest operating system and its own kernel; the "
-             "hypervisor virtualizes hardware. On the right, containers carry "
+             "hypervisor virtualises hardware. On the right, containers carry "
              "only the app and its userland, and share the host kernel. That "
              "is why containers start in milliseconds and VMs take tens of "
              "seconds. It is also why containers are not automatically more "
@@ -365,7 +365,7 @@ code_block(s, 0.55, 3.85, 6.3, 2.5,
            size=11, label="Ubuntu: verify")
 bullets(s, 7.15, 1.85, 5.6, 4.0, [
     "Needs Windows 11, or Windows 10 version 2004 or later, with "
-    "virtualization enabled.",
+    "virtualisation enabled.",
     "First launch asks for a **Linux** username and password. They are "
     "separate from Windows.",
     "The password stays invisible as you type. `sudo` asks for it later.",
@@ -385,7 +385,7 @@ add_notes(s, "One command enables the Windows features and installs Ubuntu. "
              "worries people every time, so say it before they get there. "
              "Then check three things: WSL version 2, a Microsoft WSL2 "
              "kernel, and systemd as PID 1. If installation fails with a "
-             "virtualization error, the fix is in the computer's firmware "
+             "virtualisation error, the fix is in the computer's firmware "
              "settings, so help that student individually.")
 
 # 10 -- demo 0 -------------------------------------------------------------

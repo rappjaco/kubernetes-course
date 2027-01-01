@@ -13,7 +13,7 @@ Docker container. Here those containers run in Ubuntu on WSL 2.
 ## Prerequisites
 
 - Ubuntu runs on WSL 2, and Docker Engine is installed and running inside it.
-- `kind` and `kubectl` are installed. See the [exercise README](README.md).
+- `kind` and `kubectl` are installed. See [exercise 00](00-set-up-kind.md).
 - Run the commands in the Ubuntu terminal, from the module directory:
 
 ```bash
