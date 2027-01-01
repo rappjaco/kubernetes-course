@@ -8,10 +8,10 @@ Look at the same cluster from three layers: Docker sees the kind node
 containers, `kubectl` sees the API objects, and `crictl` sees the containers
 inside a node.
 
-Run the commands from the module directory:
+Run the commands in the Ubuntu terminal, from the module directory:
 
 ```bash
-cd modules/01-kubernetes-from-the-ground-up
+cd ~/kubernetes-course/modules/01-kubernetes-from-the-ground-up
 ```
 
 ## Step 1 — See the nodes as Docker containers

@@ -11,10 +11,10 @@ identify each cause:
 - a Pod stuck in **ImagePullBackOff**
 - a Pod stuck in **CrashLoopBackOff**
 
-Run the commands from the module directory:
+Run the commands in the Ubuntu terminal, from the module directory:
 
 ```bash
-cd modules/01-kubernetes-from-the-ground-up
+cd ~/kubernetes-course/modules/01-kubernetes-from-the-ground-up
 ```
 
 ## Step 0 — Make sure the namespace exists

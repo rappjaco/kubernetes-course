@@ -12,8 +12,15 @@ We use `alpine` because its BusyBox userland includes the tools we need
 
 ## Prerequisites
 
-Docker Engine is installed and the daemon is running. If you have not done
-exercise 01, do that first.
+Docker Engine is installed inside Ubuntu on WSL 2 and the daemon is running. If
+you have not done exercises 00 and 01, do those first.
+
+In this lab, **the host** means your Ubuntu environment, not Windows. The
+container is a process on the WSL 2 Linux kernel, so it does not appear as its
+own process in Windows Task Manager.
+
+Docker Desktop does not work for step 3: its containers run outside your Ubuntu
+distribution.
 
 ## Step 1 — Start a container that stays alive
 
@@ -57,7 +64,7 @@ What to notice:
 
 ## Step 3 — Look from the outside
 
-Back on the host:
+Back in Ubuntu, the host:
 
 ```bash
 docker top iso
@@ -79,8 +86,8 @@ What to notice:
 - The container is not a virtual machine: it is a process on the host, with a
   different view of the system.
 
-> `lsns` comes from `util-linux` on most distributions. If it is missing,
-> install that package. On some systems it needs `sudo`.
+> `lsns` comes from Ubuntu's `util-linux` package, which is installed by
+> default. It needs `sudo` here because the container process belongs to root.
 
 ## Optional — add a limit
 
@@ -92,7 +99,7 @@ docker run -d --name limited --memory 128m --cpus 0.5 alpine:3.20 sleep 3600
 docker stats --no-stream limited
 ```
 
-The `MEM LIMIT` column should show roughly 128 MiB.
+The `MEM USAGE / LIMIT` column should show roughly 128 MiB.
 
 ## Cleanup
 

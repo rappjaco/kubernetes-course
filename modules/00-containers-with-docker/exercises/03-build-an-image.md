@@ -9,8 +9,9 @@ watch Docker reuse the cached layers.
 
 ## Prerequisites
 
-Docker Engine is installed. You have completed exercises 01 and 02, or you
-already know how to run a container.
+Docker Engine is installed in Ubuntu on WSL 2 (exercises 00 and 01). Run every
+command in the Ubuntu terminal, and keep the project in your Linux home
+directory rather than under `/mnt/c`.
 
 ## Step 1 — Create a project
 
@@ -54,19 +55,42 @@ Read it top to bottom:
 ```bash
 docker build -t my-site:0.1 .
 docker run -d --name my-site -p 8081:80 my-site:0.1
+sleep 2
 curl http://localhost:8081
 ```
 
 You should see the HTML from `site/index.html`. The `-p 8081:80` maps host port
 8081 to container port 80.
 
+Open `http://localhost:8081` in your Windows browser too. WSL forwards
+`localhost` to Ubuntu.
+
 ## Step 4 — Change the site and rebuild
 
-Edit `site/index.html` and change the heading to `Version 2`. Then:
+Open the page in an editor:
+
+```bash
+nano site/index.html
+```
+
+Change only the `<h1>` line, from this:
+
+```html
+<h1>Hello from my container</h1>
+```
+
+to this:
+
+```html
+<h1>Version 2</h1>
+```
+
+In nano, press `Ctrl+O` then `Enter` to save, and `Ctrl+X` to exit. Then:
 
 ```bash
 docker build -t my-site:0.2 .
 docker run -d --name my-site-2 -p 8082:80 my-site:0.2
+sleep 2
 curl http://localhost:8082
 ```
 

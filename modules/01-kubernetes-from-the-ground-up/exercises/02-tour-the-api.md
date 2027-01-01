@@ -7,10 +7,10 @@
 Use `kubectl` as an API client: discover resources, read a schema, apply a
 manifest, and inspect the object that the API server created.
 
-Run the commands from the module directory:
+Run the commands in the Ubuntu terminal, from the module directory:
 
 ```bash
-cd modules/01-kubernetes-from-the-ground-up
+cd ~/kubernetes-course/modules/01-kubernetes-from-the-ground-up
 ```
 
 ## Step 1 — Discover the API

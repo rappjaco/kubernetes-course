@@ -9,19 +9,22 @@ data in a named volume, and bind-mount a host directory.
 
 ## Prerequisites
 
-Docker Engine is installed. You have completed exercises 01–03, or you already
-know how to run and build containers.
+Docker Engine is installed in Ubuntu on WSL 2 (exercises 00 and 01). Run every
+command in the Ubuntu terminal.
 
 ## Step 1 — Run nginx and publish a port
 
 ```bash
 docker run -d --name web -p 8080:80 nginx:1.27
 docker ps
+sleep 2
 curl -I http://localhost:8080
 ```
 
 `-p 8080:80` maps host port 8080 to container port 80. Without `-p`, the
-container is reachable only from Docker's internal network.
+container is reachable only from Ubuntu and Docker's internal network.
+
+Open `http://localhost:8080` in your Windows browser to see the same page.
 
 ## Step 2 — Read logs and enter the container
 
@@ -78,17 +81,17 @@ Run nginx with the host directory mounted read-only:
 ```bash
 docker run -d --name bind -p 8082:80 \
     -v "$HOME/docker-lab/site:/usr/share/nginx/html:ro" nginx:1.27
+sleep 2
 curl http://localhost:8082
 ```
 
-Edit `~/docker-lab/site/index.html` on the host, then curl again. The change
+Edit the page in Ubuntu with `nano ~/docker-lab/site/index.html`, then curl again. The change
 appears immediately because the container is reading the host directory, not a
 copy.
 
-> On Fedora or RHEL with SELinux enforcing, a bind mount may need a `:z` or
-> `:Z` suffix before `:ro`, depending on your Docker SELinux configuration. If
-> the container cannot read the file, check the host's SELinux mode and Docker's
-> SELinux setting.
+> **WSL tip:** bind-mount directories from the Linux filesystem, such as
+> `/home/you/...`. Mounting from `/mnt/c/...` also works, but it is slower, and
+> file permissions and change notifications can behave differently.
 
 ## Step 5 — Cleanup
 
@@ -106,12 +109,15 @@ docker volume rm appdata
 
 ## Ports and firewalls
 
-Docker publishes ports through its own forwarding rules, which can bypass host
-firewall rules managed by `ufw` or `firewalld`. For local-only services, publish
-on localhost explicitly:
+Docker publishes ports through its own forwarding rules, which can bypass
+Ubuntu firewall rules managed by `ufw`. With WSL's default NAT networking,
+other machines cannot normally reach these ports, but mirrored networking or a
+native Ubuntu server can expose them. For local-only services, publish on
+localhost explicitly:
 
 ```bash
 docker run -d -p 127.0.0.1:8080:80 nginx:1.27
 ```
 
-That keeps the port off external interfaces.
+That keeps the port off external interfaces. Your Windows browser can still use
+`http://localhost:8080`.

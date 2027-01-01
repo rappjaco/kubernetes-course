@@ -32,6 +32,7 @@ deck = Deck(footer_label="Containers with Docker  \u00b7  Module 0")
 K0 = "PART 0  \u00b7  WHY CONTAINERS"
 K1 = "PART 1  \u00b7  THE OPERATING SYSTEM"
 K2 = "PART 2  \u00b7  DOCKER IN PRACTICE"
+KW = "LAB SETUP  \u00b7  WSL 2"
 KC = "CLOSE"
 
 
@@ -76,21 +77,21 @@ for num, name, desc, color in parts:
          line_spacing=1.12)
     x += 3.1
 text(s, 0.55, 5.15, 12.2, 1.1,
-     "**How it runs:** three parts, five demo breaks. After a teaching "
+     "**How it runs:** three parts, six demo breaks. After a teaching "
      "block, the slides pause; we open the matching exercise and run it "
      "live.", size=16.5, color=INK2, line_spacing=1.2)
 text(s, 0.55, 6.15, 12.2, 0.5,
-     "You need a Linux machine or VM with sudo and internet access. "
-     "Docker Desktop works too, but the exercises target Linux.",
+     "You need a Windows PC with administrator rights and internet access. "
+     "Every lab runs in Ubuntu on WSL 2; Demo 00 sets it up.",
      size=11.5, color=MUTED)
 add_notes(s, "Set the rhythm before any content. The deck is deliberately "
              "structured as teach, demo, teach, demo. When a dark demo slide "
              "appears, stop presenting: switch to a terminal, open the "
              "exercise file, and let the room follow. The exercises are the "
              "source of truth for commands; the slides only preview them. "
-             "Ask who already has Docker installed. If nobody does, Demo 1 "
-             "takes longer, so shorten the history discussion and keep the "
-             "first teaching block tight.")
+             "Every lab runs in Ubuntu on WSL 2, so ask who already has it. If "
+             "few people do, Demo 00 takes longer, so keep the first teaching "
+             "block tight.")
 
 # 3 -- section divider -----------------------------------------------------
 s = section_slide(deck, "00", "Why containers",
@@ -113,7 +114,7 @@ text(s, 0.55, 1.55, 12.2, 0.4,
      "The code is identical. The machine around it is not.",
      size=15, color=MUTED)
 envs = [
-    ("Your laptop", "Python 3.12\nmacOS\nHomebrew libraries", ACCENT),
+    ("Your laptop", "Python 3.14\nUbuntu 26.04 on WSL 2\napt libraries", ACCENT),
     ("CI runner", "Python 3.11\nUbuntu 24.04\napt libraries", TEAL),
     ("Production", "Python 3.9\nDebian 12\npinned libraries", PURPLE),
 ]
@@ -242,18 +243,233 @@ add_notes(s, "This is the conceptual center of Part 0. A container is not a "
              "these pieces and gives them a friendly name. If students "
              "remember only one slide from today, make it this one.")
 
-# 7 -- demo 1 --------------------------------------------------------------
+# 7 -- how WSL 2 works -----------------------------------------------------
+s = content(deck, KW, "WSL 2: a Linux kernel on Windows")
+text(s, 0.55, 1.5, 12.2, 0.35,
+     "Containers need a Linux kernel. On Windows, WSL 2 provides a real one.",
+     size=13, color=MUTED)
+rect(s, 0.55, 1.95, 12.2, 4.3, fill=SOFT, line=LINE,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.04)
+text(s, 0.8, 2.08, 5.0, 0.28, "YOUR WINDOWS PC", size=9.5, bold=True,
+     color=SLATE, spc=110)
+rect(s, 0.8, 2.45, 2.9, 2.85, fill=WHITE, line=LINE,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05)
+text(s, 0.98, 2.58, 2.5, 0.3, "Windows apps", size=12, bold=True, color=INK)
+for i, name in enumerate(("Windows Terminal", "browser", "VS Code")):
+    pill(s, 0.98, 3.05 + i * 0.5, 2.54, 0.38, name, fill=SOFT, color=INK2,
+         size=9.5, border=LINE)
+arrow_right(s, 3.8, 3.65, 0.5, h=0.3, color=ACCENT)
+rect(s, 4.4, 2.45, 8.1, 2.85, fill=WHITE, line=ACCENT, line_w=1.4,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05)
+text(s, 4.6, 2.55, 7.6, 0.28, "WSL 2  \u00b7  one lightweight VM",
+     size=9.5, bold=True, color=ACCENT, spc=80)
+rect(s, 4.6, 2.9, 4.9, 1.6, fill=TEAL_LT,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
+text(s, 4.8, 3.0, 4.5, 0.3, "Ubuntu", size=12.5, bold=True, color=INK)
+for i, name in enumerate(("systemd", "bash", "Docker Engine", "containers")):
+    pill(s, 4.8 + (i % 2) * 2.28, 3.4 + (i // 2) * 0.5, 2.18, 0.38, name,
+         fill=WHITE, color=INK2, size=9.5, border=LINE)
+rect(s, 9.7, 2.9, 2.6, 1.6, fill=SOFT, line=LINE,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
+text(s, 9.88, 3.0, 2.25, 0.3, "Other distributions", size=10.5, bold=True,
+     color=SLATE)
+text(s, 9.88, 3.4, 2.25, 0.9, "Optional. Own files and processes, same "
+     "kernel.", size=9.5, color=MUTED, line_spacing=1.12)
+rect(s, 4.6, 4.65, 7.7, 0.48, fill=ACCENT,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12)
+text(s, 4.8, 4.77, 7.3, 0.28, "Linux kernel, built by Microsoft", size=10.5,
+     bold=True, color=WHITE)
+rect(s, 0.8, 5.5, 11.7, 0.52, fill=INK2,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.1)
+text(s, 1.0, 5.63, 11.2, 0.28, "Windows + hypervisor", size=10.5, bold=True,
+     color=WHITE)
+text(s, 0.55, 6.42, 12.2, 0.35,
+     "The VM is the only one you need. Every container shares its kernel.",
+     size=11.5, color=MUTED, align=PP_ALIGN.CENTER)
+add_notes(s, "We just said a container is a Linux process. The obvious "
+             "question is: which Linux? On a Windows machine the answer is "
+             "WSL 2, the Windows Subsystem for Linux. Windows runs one "
+             "lightweight virtual machine with a real Linux kernel, and "
+             "manages it for you. Ubuntu runs inside it with its own files, "
+             "users, and processes. Install a second distribution and it "
+             "shares the same VM and kernel. Connect this to the VM slide: "
+             "there is one VM boundary, then many containers inside it. A "
+             "likely question is about WSL 1. It translated system calls and "
+             "had no Linux kernel, so Docker Engine needs WSL 2.")
+
+# 8 -- working across Windows and Linux ------------------------------------
+s = content(deck, KW, "Working across Windows and Ubuntu")
+facts = [
+    ("Files", "Two filesystems",
+     "Work in `/home/you`. Windows drives appear under `/mnt/c`, but "
+     "crossing over is slower.", ACCENT),
+    ("Network", "One localhost",
+     "A port opened in Ubuntu answers at `localhost` in your Windows "
+     "browser.", TEAL),
+    ("Lifetime", "It can stop when idle",
+     "Keep an Ubuntu terminal open. If WSL stops, Docker and its containers "
+     "stop too.", PURPLE),
+]
+x = 0.55
+for name, tag, body, color in facts:
+    rect(s, x, 1.85, 3.85, 2.2, fill=SOFT, line=LINE,
+         shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05)
+    rect(s, x + 0.02, 1.87, 3.81, 0.08, fill=color)
+    text(s, x + 0.24, 2.07, 3.35, 0.35, name, size=16, bold=True, color=INK)
+    text(s, x + 0.24, 2.48, 3.35, 0.3, tag, size=10.5, bold=True,
+         color=color)
+    text(s, x + 0.24, 2.82, 3.4, 1.1, body, size=11.5, color=MUTED,
+         line_spacing=1.15)
+    x += 4.15
+code_block(s, 0.55, 4.35, 5.95, 1.85,
+           "PS> wsl --list --verbose\n"
+           "PS> wsl -d Ubuntu-26.04\n"
+           "PS> wsl --terminate Ubuntu-26.04\n"
+           "PS> wsl --shutdown",
+           size=11, label="PowerShell: manage WSL")
+code_block(s, 6.8, 4.35, 5.95, 1.85,
+           "$ pwd                 # /home/you\n"
+           "$ ls /mnt/c           # the Windows C: drive\n"
+           "$ explorer.exe .      # open this folder\n"
+           "$ free -h             # memory WSL can use",
+           size=11, label="Ubuntu: do the work")
+text(s, 0.55, 6.42, 12.2, 0.35,
+     "Look at the prompt before you type: `PS C:\\>` is Windows, `you@PC:~$` "
+     "is Ubuntu.", size=11.5, color=MUTED, align=PP_ALIGN.CENTER)
+add_notes(s, "Three habits prevent most WSL problems. First, keep course "
+             "files in the Linux home directory. The Windows drive is visible "
+             "under /mnt/c, but it is slower and its permissions behave "
+             "differently. Second, localhost works from Windows to Ubuntu "
+             "with the default settings, so students can use their normal "
+             "browser. Third, WSL can stop an idle distribution after the "
+             "last terminal closes, which looks like Docker crashing. Point "
+             "at the two panels: PowerShell manages WSL, Ubuntu does the "
+             "work. Warn that shutdown stops every distribution, and that "
+             "the unregister command deletes a distribution and its files.")
+
+# 9 -- install Ubuntu ------------------------------------------------------
+s = content(deck, KW, "Install Ubuntu on WSL 2")
+code_block(s, 0.55, 1.85, 6.3, 1.75,
+           "PS> wsl --install -d Ubuntu-26.04\n"
+           "# restart Windows if asked, then open Ubuntu\n"
+           "PS> wsl --update\n"
+           "PS> wsl --list --verbose",
+           size=11, label="PowerShell, as administrator")
+code_block(s, 0.55, 3.85, 6.3, 2.5,
+           "$ . /etc/os-release && echo \"$PRETTY_NAME\"\n"
+           "Ubuntu 26.04 LTS\n"
+           "$ uname -r\n"
+           "...-microsoft-standard-WSL2\n"
+           "$ ps -p 1 -o comm=\n"
+           "systemd",
+           size=11, label="Ubuntu: verify")
+bullets(s, 7.15, 1.85, 5.6, 4.0, [
+    "Needs Windows 11, or Windows 10 version 2004 or later, with "
+    "virtualization enabled.",
+    "First launch asks for a **Linux** username and password. They are "
+    "separate from Windows.",
+    "The password stays invisible as you type. `sudo` asks for it later.",
+    "`VERSION` must be **2** in the list.",
+    "PID 1 must be **systemd**, because it starts Docker.",
+], size=14, gap=10)
+rect(s, 7.15, 5.55, 5.6, 0.8, fill=AMBER_LT,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
+text(s, 7.38, 5.68, 5.2, 0.6,
+     "Already have Ubuntu 24.04 or 26.04 on WSL 2? Skip the install and "
+     "verify it.", size=11.5, color=INK2, line_spacing=1.12)
+add_notes(s, "One command enables the Windows features and installs Ubuntu. "
+             "It needs an administrator PowerShell the first time, and "
+             "Windows may ask for a restart. We name Ubuntu 26.04 so everyone "
+             "gets the same release; an existing 24.04 also works. On first "
+             "launch, students create a Linux account. The invisible password "
+             "worries people every time, so say it before they get there. "
+             "Then check three things: WSL version 2, a Microsoft WSL2 "
+             "kernel, and systemd as PID 1. If installation fails with a "
+             "virtualization error, the fix is in the computer's firmware "
+             "settings, so help that student individually.")
+
+# 10 -- demo 0 -------------------------------------------------------------
 s = demo_slide(
-    deck, "01", "10 MIN", "Install Docker Engine on Linux",
-    "exercises/01-install-docker-linux.md",
+    deck, "00", "15 MIN", "Set up WSL 2 and Ubuntu",
+    "exercises/00-set-up-wsl-ubuntu.md",
     [
-        "Pick your distribution: Ubuntu/Debian, Fedora, or Arch.",
+        "Install Ubuntu from PowerShell and create your Linux user.",
+        "Verify WSL version 2, the Linux kernel, and systemd.",
+        "Update Ubuntu and clone the course into `/home`.",
+        "Open an Ubuntu web server from your Windows browser.",
+    ],
+    [
+        "PS> wsl --install -d Ubuntu-26.04",
+        "PS> wsl --list --verbose",
+        "$ uname -r",
+        "$ ps -p 1 -o comm=",
+        "$ sudo apt update",
+    ],
+)
+add_notes(s, "Stop here until everyone has a working Ubuntu prompt; every "
+             "later lab depends on it. Ask people who already have WSL to go "
+             "straight to the verification step and then help a neighbor. The "
+             "download and the possible restart take the most time, so in a "
+             "scheduled class ask students to do this lab beforehand. Watch "
+             "for two mistakes: typing Ubuntu commands into PowerShell, and "
+             "cloning the course under /mnt/c. The browser check at the end "
+             "proves that localhost reaches Ubuntu, which later labs use. "
+             "Finish by reminding everyone to leave an Ubuntu terminal open.")
+
+# 11 -- where Docker runs --------------------------------------------------
+s = content(deck, KW, "Docker Engine runs inside Ubuntu")
+text(s, 0.55, 1.5, 12.2, 0.35,
+     "There are two common ways to run Docker on Windows. This course uses "
+     "the first.", size=13, color=MUTED)
+rows = [
+    ["", "Docker Engine in Ubuntu", "Docker Desktop"],
+    ["The daemon runs", "in your Ubuntu distribution",
+     "in Docker Desktop's own environment"],
+    ["Started by", "systemd, when Ubuntu starts", "the Windows app"],
+    ["Container processes", "visible from Ubuntu", "not visible from Ubuntu"],
+    ["In this course", "**yes**: every lab uses it",
+     "no: disconnect it from Ubuntu"],
+]
+table(s, 0.55, 2.0, 12.2, rows, [2.6, 4.8, 4.8], row_h=0.5, size=11.5)
+code_block(s, 0.55, 4.8, 6.3, 1.45,
+           "$ type -a docker\n"
+           "$ docker info --format '{{.OperatingSystem}}'\n"
+           "Ubuntu 26.04 LTS",
+           size=11, label="which Docker am I using?")
+rect(s, 7.15, 4.8, 5.6, 1.45, fill=AMBER_LT,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
+text(s, 7.4, 4.97, 5.1, 1.15,
+     "**Already have Docker Desktop?** Keep it, but turn off WSL "
+     "integration for Ubuntu and quit it during the labs.",
+     size=12.5, color=INK2, line_spacing=1.15)
+text(s, 0.55, 6.42, 12.2, 0.35,
+     "Same images, same commands. Only the location of the daemon differs.",
+     size=11.5, color=MUTED, align=PP_ALIGN.CENTER)
+add_notes(s, "Many Windows developers already have Docker Desktop, so settle "
+             "this before anyone installs anything. Both options run the same "
+             "Linux images with the same CLI. We install Docker Engine inside "
+             "Ubuntu because it matches a Linux server and because the next "
+             "demo inspects container processes from the host. With Docker "
+             "Desktop those processes live outside Ubuntu, so that demo would "
+             "show nothing. Nobody has to uninstall Desktop; they turn off "
+             "WSL integration for Ubuntu and quit it. Docker recommends "
+             "against mixing both in one distribution. The operating-system "
+             "line from docker info is the quickest way to tell which daemon "
+             "answered.")
+
+# 12 -- demo 1 --------------------------------------------------------------
+s = demo_slide(
+    deck, "01", "10 MIN", "Install Docker Engine on Ubuntu",
+    "exercises/01-install-docker-ubuntu.md",
+    [
+        "In Ubuntu, check for an existing Docker or Docker Desktop.",
         "Add Docker's official repository and install the engine plus the "
         "Compose plugin.",
         "Enable and start the daemon; verify client and server versions.",
         "Run `hello-world` to prove CLI, daemon, registry, and container.",
     ],
     [
+        "$ sudo systemctl enable --now docker",
         "$ sudo docker version",
         "$ sudo docker info",
         "$ sudo docker run --rm hello-world",
@@ -261,7 +477,7 @@ s = demo_slide(
     ],
 )
 add_notes(s, "Pause the slides here. Open the exercise file and work through "
-             "the section for the distribution in the room. The key teaching "
+             "it in the Ubuntu terminal, not PowerShell. The key teaching "
              "point is that Docker Engine is a daemon plus a CLI, and the "
              "install adds a repository so updates arrive normally. Verify "
              "three things: the client talks to the daemon, the daemon is "
@@ -269,9 +485,10 @@ add_notes(s, "Pause the slides here. Open the exercise file and work through "
              "permission denied, the user is not in the docker group yet; "
              "explain that group membership is root-equivalent before adding "
              "anyone. If the daemon is not running, check systemctl and "
-             "journalctl. Do not skip the cleanup.")
+             "journalctl. If docker info says Docker Desktop, return to step "
+             "0 of the exercise.")
 
-# 8 -- section divider -----------------------------------------------------
+# 13 -- section divider -----------------------------------------------------
 s = section_slide(deck, "01", "How containers use Linux",
                   "Docker is a user-space tool. Isolation, limits, and the "
                   "private filesystem all come from the kernel.",
@@ -286,7 +503,7 @@ add_notes(s, "Transition from what a container is to how it is built. The "
              "hardware. Tell them the demo after this section will let them "
              "see the isolation from both inside and outside the container.")
 
-# 9 -- namespaces ----------------------------------------------------------
+# 14 -- namespaces ----------------------------------------------------------
 s = content(deck, K1, "Namespaces: what a process can see")
 text(s, 0.55, 1.55, 12.2, 0.4,
      "A namespace changes what a process can see. Docker creates a fresh set "
@@ -327,7 +544,7 @@ add_notes(s, "Namespaces are the visibility layer. PID gives the container "
              "show inside with what the host sees. Demo 2 repeats this with a "
              "long-running container and adds the host side.")
 
-# 10 -- cgroups ------------------------------------------------------------
+# 15 -- cgroups ------------------------------------------------------------
 s = content(deck, K1, "cgroups: what a process can use")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "cgroups **account for and limit** CPU, memory, I/O, and process count.",
@@ -357,7 +574,7 @@ add_notes(s, "cgroups are the resource layer. They account for and cap CPU, "
              "stats` reads the kernel accounting. Tell students this is "
              "exactly what Kubernetes requests and limits map onto later.")
 
-# 11 -- root filesystem ----------------------------------------------------
+# 16 -- root filesystem ----------------------------------------------------
 s = content(deck, K1, "A private root filesystem")
 text(s, 0.55, 1.55, 7.2, 0.4,
      "Image layers are read-only. One writable layer sits on top.",
@@ -378,14 +595,25 @@ for name, detail, color, y in layers:
 text(s, 0.55, 5.6, 6.4, 0.35,
      "The bottom three layers are the image; the top one is the container.",
      size=10, color=MUTED, align=PP_ALIGN.CENTER)
-bullets(s, 7.2, 1.8, 5.55, 4.7, [
+code_block(s, 7.2, 1.55, 5.55, 2.5,
+           "# base image\n"
+           "FROM alpine:3.20\n"
+           "# packages\n"
+           "RUN apk add --no-cache python3\n"
+           "# app code\n"
+           "WORKDIR /app\n"
+           "COPY . .\n"
+           "CMD [\"python3\", \"-m\", \"http.server\"]\n"
+           "# writable layer: added by docker run",
+           size=11, label="Dockerfile")
+bullets(s, 7.2, 4.2, 5.55, 2.25, [
     "Layers are **immutable** and content-addressed; a layer is identified "
     "by a hash.",
     "`overlay2` unions the layers: reads fall through, writes go to the top.",
     "The writable layer is **discarded** when the container is removed.",
     "Rebuilds reuse unchanged layers, which is why Dockerfile order matters.",
-], size=13.5, gap=11)
-text(s, 7.2, 5.7, 5.55, 0.8,
+], size=11.5, gap=5)
+text(s, 7.2, 6.55, 5.55, 0.35,
      "Every container from the same image shares the read-only layers.",
      size=10.5, color=MUTED, line_spacing=1.15)
 add_notes(s, "This connects the filesystem to the image. An image is a stack "
@@ -396,9 +624,11 @@ add_notes(s, "This connects the filesystem to the image. An image is a stack "
              "disappear when the container is removed. That is why container "
              "data is disposable by default and why volumes exist. It also "
              "explains build caching: unchanged layers are reused, so copying "
-             "dependency manifests before source code makes rebuilds faster.")
+             "dependency manifests before source code makes rebuilds faster. "
+             "Match each Dockerfile line to its layer on the left; the writable "
+             "layer has no line because `docker run` creates it.")
 
-# 12 -- image to process ---------------------------------------------------
+# 17 -- image to process ---------------------------------------------------
 s = content(deck, K1, "From image to running process")
 boxes = [
     ("Registry", "docker.io", TEAL),
@@ -416,29 +646,43 @@ for name, sub, color in boxes:
     text(s, x + 0.15, 2.68, 1.8, 0.5, sub, size=9.5, color=MUTED,
          line_spacing=1.1)
     x += 2.45
+# callers of containerd, drawn above its box
+rect(s, 5.0, 1.3, 3.0, 0.5, fill=SOFT, line=LINE,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
+text(s, 5.0, 1.41, 3.0, 0.3, "dockerd  /  Kubernetes", size=13, bold=True,
+     color=INK, align=PP_ALIGN.CENTER)
+arrow_down(s, 6.36, 1.84, w=0.28, h=0.23, color=FAINT)
 for ax in (2.67, 5.12, 7.57, 10.02):
     arrow_right(s, ax, 2.65, 0.25, h=0.28, color=FAINT)
 text(s, 0.55, 3.9, 12.2, 0.4,
      "`docker run` pulls if needed, creates, and starts. The daemon "
      "delegates; it does not run your process.",
      size=14, color=INK2)
-code_block(s, 0.55, 4.65, 12.2, 1.5,
+code_block(s, 0.55, 4.65, 6.0, 1.5,
            "$ docker run -d --name web nginx:1.27\n"
            "# pull -> create -> start -> run\n"
            "$ docker ps\n"
            "$ docker exec -it web sh",
            size=10.5, label="the path in one command")
+bullets(s, 6.85, 4.6, 5.9, 2.2, [
+    "**containerd** is a long-running service: it pulls and stores images "
+    "and manages each container's lifecycle.",
+    "**runc** is a short-lived tool: it sets up namespaces and cgroups, "
+    "starts the process, then exits.",
+    "A small **shim** stays behind to watch the running container.",
+], size=12, gap=6)
 add_notes(s, "This is the Docker architecture without the marketing. The CLI "
              "sends a request to the daemon; the daemon asks containerd to "
              "manage the image and container lifecycle; containerd asks runc "
              "to create the process according to the OCI runtime spec. The "
              "daemon itself does not become your application. The registry is "
-             "just a store of layers; Docker Hub is the default. On macOS and "
-             "Windows, Docker Desktop runs this whole Linux pipeline inside a "
-             "Linux VM, because the host kernel is not Linux. That detail "
-             "explains most platform confusion.")
+             "just a store of layers; Docker Hub is the default. In our setup "
+             "this whole pipeline runs inside Ubuntu on WSL 2, because "
+             "containers need a Linux kernel and Windows does not have one. "
+             "That detail explains most platform confusion. Kubernetes calls "
+             "containerd directly, through CRI, so it does not need dockerd.")
 
-# 13 -- shared kernel ------------------------------------------------------
+# 18 -- shared kernel ------------------------------------------------------
 s = content(deck, K1, "One kernel, many containers")
 text(s, 0.55, 1.55, 12.2, 0.5,
      "Containers do not boot an OS. They share the host kernel.",
@@ -453,9 +697,9 @@ facts = [
     ("Weaker isolation",
      "A kernel bug can cross containers. A VM adds a hypervisor boundary.",
      ROSE),
-    ("Platform note",
-     "On macOS and Windows, Docker Desktop runs a Linux VM to provide that "
-     "kernel.", PURPLE),
+    ("On your machine",
+     "The host kernel is the WSL 2 kernel. Ubuntu and every container "
+     "share it.", PURPLE),
 ]
 for i, (name, body, color) in enumerate(facts):
     x = 0.55 + (i % 2) * 6.3
@@ -477,19 +721,19 @@ add_notes(s, "The shared kernel is the trade-off in one slide. It gives "
              "security weakness: a kernel vulnerability is shared by every "
              "container on the host. VMs add a hypervisor boundary at the "
              "cost of a guest OS. Portability has a caveat too: a Linux image "
-             "needs a Linux kernel, which is why Docker Desktop on macOS and "
-             "Windows runs a Linux VM. Hardening options include rootless "
+             "needs a Linux kernel, which is why we run Docker inside WSL 2 "
+             "on Windows. Hardening options include rootless "
              "Docker, user namespaces, seccomp, and AppArmor or SELinux. "
              "Kubernetes nodes are Linux for exactly this reason.")
 
-# 14 -- demo 2 -------------------------------------------------------------
+# 19 -- demo 2 -------------------------------------------------------------
 s = demo_slide(
     deck, "02", "8 MIN", "See the isolation from the host",
     "exercises/02-see-isolation.md",
     [
         "Start a long-running container in the background.",
         "From inside, inspect the process tree, hostname, network, and mounts.",
-        "From the host, find the same process and its cgroup.",
+        "From Ubuntu, the host, find the same process and its cgroup.",
         "Compare what changed and what stayed the same.",
     ],
     [
@@ -500,17 +744,17 @@ s = demo_slide(
         "$ docker inspect iso",
     ],
 )
-add_notes(s, "Now make the abstractions visible. Start nginx in the "
-             "background, then open a shell inside it and run ps, hostname, "
+add_notes(s, "Now make the abstractions visible. In these labs, the host is "
+             "Ubuntu, not Windows. Start Alpine in the background, then open a shell inside it and run ps, hostname, "
              "ip addr, and mount. On the host, run ps, lsns, and inspect the "
              "cgroup. The goal is not to memorize commands; it is to see the "
              "same process from two viewpoints. The container thinks it is "
              "PID 1 with its own hostname and network; the host sees an "
-             "ordinary process with a different PID. If the host has lsns, "
+             "ordinary process with a different PID. Use lsns in Ubuntu to "
              "show the namespace list. Remind students that this isolation is "
              "real but shares one kernel.")
 
-# 15 -- section divider ----------------------------------------------------
+# 20 -- section divider ----------------------------------------------------
 s = section_slide(deck, "02", "Docker in practice",
                   "Enough Docker to build, run, inspect, and clean up a "
                   "container, without turning this into a Docker course.",
@@ -525,7 +769,7 @@ add_notes(s, "Now move from mechanism to workflow. This part is deliberately "
              "breaks after this section are where the commands become muscle "
              "memory.")
 
-# 16 -- lifecycle ----------------------------------------------------------
+# 21 -- lifecycle ----------------------------------------------------------
 s = content(deck, K2, "Run, stop, remove")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "`docker run` pulls if needed, creates, and starts in one step.",
@@ -554,7 +798,7 @@ add_notes(s, "Walk the lifecycle in order. `docker run` is a convenience "
              "with SIGTERM, then kills after a grace period. `--rm` is a good "
              "habit for one-off containers.")
 
-# 17 -- images and registries ----------------------------------------------
+# 22 -- images and registries ----------------------------------------------
 s = content(deck, K2, "Images, tags, and registries")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "An image is a stack of read-only layers plus metadata: command, ports, "
@@ -584,7 +828,7 @@ add_notes(s, "An image is more than layers: it also carries metadata such as "
              "them; both require access to the registry. The exercise does not "
              "push to Docker Hub, but students should understand the path.")
 
-# 18 -- Dockerfile ---------------------------------------------------------
+# 23 -- Dockerfile ---------------------------------------------------------
 s = content(deck, K2, "Build an image with a Dockerfile")
 code_block(s, 0.55, 1.85, 6.1, 4.7,
            "# Dockerfile\n"
@@ -621,10 +865,11 @@ add_notes(s, "Read the Dockerfile top to bottom and connect each instruction "
              "a firewall rule; `-p` publishes. A .dockerignore file keeps the "
              "build context small and avoids leaking local secrets.")
 
-# 19 -- ports, logs, exec --------------------------------------------------
+# 24 -- ports, logs, exec --------------------------------------------------
 s = content(deck, K2, "Ports, logs, and getting inside")
 code_block(s, 0.55, 1.85, 6.3, 4.7,
            "$ docker run -d --name web -p 8080:80 nginx:1.27\n"
+           "$ sleep 2\n"
            "$ curl http://localhost:8080\n"
            "$ docker logs -f web\n"
            "$ docker exec -it web sh\n"
@@ -648,10 +893,10 @@ add_notes(s, "This is the daily debugging loop. `-p 8080:80` maps host port "
              "writing logs to a file inside the container is an anti-pattern. "
              "`docker exec` starts a new process in the running container, "
              "usually a shell, for inspection. `docker stop` is graceful; "
-             "`docker rm` deletes the stopped container. Mention the firewall "
-             "caveat: published ports bypass some host firewall rules.")
+             "`docker rm` deletes the stopped container. The published port also "
+             "answers at localhost in the Windows browser.")
 
-# 20 -- volumes ------------------------------------------------------------
+# 25 -- volumes ------------------------------------------------------------
 s = content(deck, K2, "Data that outlives the container")
 text(s, 0.55, 1.55, 12.2, 0.4,
      "The writable layer dies with the container. Persist what matters.",
@@ -680,10 +925,11 @@ add_notes(s, "Containers are disposable, so data needs a home outside the "
              "and `:ro` makes the mount read-only. The table is the decision "
              "guide: who manages it, what the syntax looks like, what it is "
              "best for, and what happens after the container is removed. "
-             "Mention permissions and SELinux labels briefly, especially on "
-             "Fedora and RHEL.")
+             "On WSL, keep bind-mounted directories in the Linux filesystem; "
+             "paths under /mnt/c are slower and handle permissions "
+             "differently.")
 
-# 21 -- compose ------------------------------------------------------------
+# 26 -- compose ------------------------------------------------------------
 s = content(deck, K2, "Compose: several containers, one file")
 code_block(s, 0.55, 1.85, 6.3, 4.7,
            "services:\n"
@@ -717,7 +963,7 @@ add_notes(s, "Compose is the Docker-native answer to running several "
              "reconcile a desired state. That gap is exactly what Kubernetes "
              "fills, which is the next slide.")
 
-# 22 -- cleanup / cheat sheet ---------------------------------------------
+# 27 -- cleanup / cheat sheet ---------------------------------------------
 s = content(deck, K2, "Cleanup and the daily cheat sheet")
 rows = [
     ["Task", "Command"],
@@ -746,7 +992,7 @@ add_notes(s, "This is the slide to photograph. The commands are the ones "
              "habit of `--rm` for one-off containers and named volumes for "
              "anything that matters.")
 
-# 23 -- demo 3 -------------------------------------------------------------
+# 28 -- demo 3 -------------------------------------------------------------
 s = demo_slide(
     deck, "03", "8 MIN", "Build and run your own image",
     "exercises/03-build-an-image.md",
@@ -759,6 +1005,7 @@ s = demo_slide(
     [
         "$ docker build -t my-site:0.1 .",
         "$ docker run -d -p 8081:80 my-site:0.1",
+        "$ sleep 2",
         "$ curl http://localhost:8081",
         "$ docker image history my-site:0.1",
     ],
@@ -773,7 +1020,7 @@ add_notes(s, "Pause and build something. The exercise uses a tiny static "
              "build context is sent to the daemon, which is why .dockerignore "
              "matters.")
 
-# 24 -- demo 4 -------------------------------------------------------------
+# 29 -- demo 4 -------------------------------------------------------------
 s = demo_slide(
     deck, "04", "8 MIN", "Ports, logs, and persistence",
     "exercises/04-ports-logs-volumes.md",
@@ -800,7 +1047,7 @@ add_notes(s, "This demo turns the lifecycle, ports, logs, and volumes into "
              "everything at the end, including the volume if you created it "
              "only for the demo.")
 
-# 25 -- demo 5 -------------------------------------------------------------
+# 30 -- demo 5 -------------------------------------------------------------
 s = demo_slide(
     deck, "05", "8 MIN", "Compose it and clean up",
     "exercises/05-compose-and-cleanup.md",
@@ -813,6 +1060,7 @@ s = demo_slide(
     [
         "$ docker compose up -d",
         "$ docker compose ps",
+        "$ sleep 2",
         "$ curl http://localhost:8080",
         "$ docker compose down",
         "$ docker system df",
@@ -828,7 +1076,7 @@ add_notes(s, "The last demo puts several containers under one file. Start the "
              "died. Compose has restart policies, but it does not reschedule "
              "across machines. That is the bridge to Kubernetes.")
 
-# 26 -- what Docker stops at ----------------------------------------------
+# 31 -- what Docker stops at ----------------------------------------------
 s = content(deck, KC, "What Docker stops at")
 rows = [
     ["", "Docker (single host)", "Kubernetes (cluster)"],
@@ -855,7 +1103,7 @@ add_notes(s, "This is the bridge slide. Docker runs containers on one host; "
              "replacement on another node because it stores desired state in "
              "the API, not in a local Compose file.")
 
-# 27 -- mental model -------------------------------------------------------
+# 32 -- mental model -------------------------------------------------------
 s = content(deck, KC, "The mental model in three sentences")
 text(s, 0.55, 1.55, 12.2, 0.4,
      "If you remember nothing else, remember these three.",
@@ -892,7 +1140,7 @@ add_notes(s, "Close the conceptual loop. Isolate: the process gets its own "
              "the room to say the three verbs back. If they can, they have the "
              "mental model the rest of the course assumes.")
 
-# 28 -- closing ------------------------------------------------------------
+# 33 -- closing ------------------------------------------------------------
 s, idx = deck.blank()
 rect(s, 0, 0, SW, SH, fill=INK)
 rect(s, 0, 0, 0.22, SH, fill=ACCENT)
@@ -917,7 +1165,7 @@ text(s, 1.02, 6.2, 10.8, 0.6,
 text(s, SW - 1.2, 7.05, 0.8, 0.3, str(idx), size=8.5, color=FAINT,
      align=PP_ALIGN.RIGHT)
 add_notes(s, "Close the module and set the homework. The exercises folder "
-             "contains the installation, isolation, build, runtime, and "
+             "contains the WSL, Docker, isolation, build, runtime, and "
              "Compose labs; students should be able to complete them without "
              "the slides. The one exercise to insist on is installing Docker "
              "and building an image from a Dockerfile, because Module 1 will "
@@ -931,7 +1179,7 @@ cp = deck.prs.core_properties
 cp.title = "Containers with Docker"
 cp.subject = "Course Module 0 \u2014 A practical primer before Kubernetes"
 cp.author = "Jacob Rapp"
-cp.keywords = "containers, docker, linux, namespaces, cgroups, course"
+cp.keywords = "containers, docker, wsl, ubuntu, linux, namespaces, cgroups, course"
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 deck.save(OUT)

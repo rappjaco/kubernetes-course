@@ -4,6 +4,10 @@ Teaching materials for a beginner-friendly Kubernetes course. **Module 0** is a
 short Docker primer; **Module 1** is the Kubernetes core. Both are generated from
 Python and taught as **teach → demo** blocks, with hands-on labs in each module.
 
+**Lab environment:** every lab assumes **Ubuntu on WSL 2** on a Windows PC, with
+Docker Engine installed inside Ubuntu. Start with
+[Module 0, exercise 00](modules/00-containers-with-docker/exercises/00-set-up-wsl-ubuntu.md).
+
 The Kubernetes module is **API-first**: instead of starting with `minikube start`
 and a pile of commands, Module 1 begins with the history that produced
 containers, then builds the mental model — *the API is the product, nodes are
@@ -14,7 +18,7 @@ single YAML file.
 
 *A practical primer before Kubernetes*
 
-Three parts, five demo breaks. Each demo maps to a lab in
+Three parts, six demo breaks. Each demo maps to a lab in
 [`modules/00-containers-with-docker/exercises/`](modules/00-containers-with-docker/exercises/README.md).
 
 ### Part 0 · Why containers
@@ -22,6 +26,13 @@ Three parts, five demo breaks. Each demo maps to a lab in
 - The environment problem: “works on my machine”
 - Containers vs. virtual machines
 - What a container actually is: a process, not a tiny VM
+
+### Lab setup · WSL 2
+
+- How WSL 2 provides a Linux kernel on Windows
+- Files, `localhost`, and lifetime across Windows and Ubuntu
+- Installing and verifying Ubuntu
+- Docker Engine in Ubuntu vs. Docker Desktop
 
 ### Part 1 · How containers use Linux
 
@@ -49,7 +60,8 @@ Three parts, five demo breaks. Each demo maps to a lab in
 
 ### Exercises
 
-- 01 — Install Docker Engine on Linux (Ubuntu/Debian, Fedora/RHEL, Arch)
+- 00 — Set up WSL 2 and Ubuntu
+- 01 — Install Docker Engine on Ubuntu
 - 02 — See the isolation: namespaces, cgroups, and the root filesystem
 - 03 — Build and run a static-site image
 - 04 — Ports, logs, and persistence
@@ -160,7 +172,7 @@ The labs are in
 ├── modules/
 │   ├── 00-containers-with-docker/
 │   │   ├── build.py        # Module 0 content + assembly
-│   │   ├── exercises/      # five labs, including Linux installation
+│   │   ├── exercises/      # six labs, including WSL and Docker setup
 │   │   └── slides/
 │   │       └── kubernetes-module-0-containers.pptx
 │   └── 01-kubernetes-from-the-ground-up/
@@ -174,7 +186,14 @@ The labs are in
 
 ## Building the slides
 
-Requires Python 3.10+.
+Requires Python 3.10+. On Ubuntu, install the build and preview tools first:
+
+```bash
+sudo apt install -y make python3-venv libreoffice-impress poppler-utils \
+    fonts-liberation
+```
+
+Then:
 
 ```bash
 make setup    # create .venv and install python-pptx
@@ -239,7 +258,7 @@ which includes:
 
 ## Status
 
-Module 0 complete: 28 slides with speaker notes, five demo breaks, and five labs
+Module 0 complete: 33 slides with speaker notes, six demo breaks, and six labs
 in `modules/00-containers-with-docker/`. Module 1 complete: 71 slides with
 speaker notes, five kind-based exercise breaks, and five labs in
 `modules/01-kubernetes-from-the-ground-up/exercises/`. Deeper Module 1 labs and

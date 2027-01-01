@@ -7,10 +7,10 @@
 Apply a ConfigMap, Deployment, and Service; scale the Deployment; reach the
 Service with `kubectl port-forward`; and perform a rolling update and rollback.
 
-Run the commands from the module directory:
+Run the commands in the Ubuntu terminal, from the module directory:
 
 ```bash
-cd modules/01-kubernetes-from-the-ground-up
+cd ~/kubernetes-course/modules/01-kubernetes-from-the-ground-up
 ```
 
 ## Step 1 — Apply the application
@@ -38,19 +38,20 @@ Press `Ctrl+C` when both Pods are `Running`.
 ## Step 2 — Reach the Service
 
 The Service is a ClusterIP, so it is only reachable inside the cluster. Use a
-port-forward from another terminal:
+port-forward in one Ubuntu terminal:
 
 ```bash
 kubectl port-forward -n demo svc/web 8080:80
 ```
 
-Leave that running. In a second terminal:
+Leave that running. In a second Ubuntu terminal:
 
 ```bash
 curl http://localhost:8080
 ```
 
-You should see `Hello from kind` from the ConfigMap. `port-forward` is a
+You should see `Hello from kind` from the ConfigMap. Your Windows browser shows
+the same page at `http://localhost:8080`. `port-forward` is a
 debugging tool; it is not how production traffic reaches a Service.
 
 ## Step 3 — Scale the Deployment
@@ -99,7 +100,7 @@ kubectl get deploy/web -n demo \
 ## Optional — edit the ConfigMap
 
 ```bash
-kubectl edit configmap web-content -n demo
+KUBE_EDITOR=nano kubectl edit configmap web-content -n demo
 ```
 
 Change `Hello from kind` to `Hello from a ConfigMap`, save, and wait for the

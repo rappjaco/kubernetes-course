@@ -8,16 +8,16 @@ Create a real three-node Kubernetes cluster with kind, verify that the nodes are
 Ready, and keep the cluster for the rest of the module.
 
 kind stands for **Kubernetes IN Docker**. It runs each Kubernetes node as a
-Docker container on your machine.
+Docker container. Here those containers run in Ubuntu on WSL 2.
 
 ## Prerequisites
 
-- Docker is installed and running.
+- Ubuntu runs on WSL 2, and Docker Engine is installed and running inside it.
 - `kind` and `kubectl` are installed. See the [exercise README](README.md).
-- Run the commands from the module directory:
+- Run the commands in the Ubuntu terminal, from the module directory:
 
 ```bash
-cd modules/01-kubernetes-from-the-ground-up
+cd ~/kubernetes-course/modules/01-kubernetes-from-the-ground-up
 ```
 
 ## Step 1 — Verify the tools
@@ -28,7 +28,8 @@ kind version
 kubectl version --client
 ```
 
-All three must succeed. If `docker info` fails, start Docker and try again.
+All three must succeed. If `docker info` fails, start Docker with
+`sudo systemctl start docker` and try again.
 
 ## Step 2 — Inspect the cluster config
 
@@ -96,7 +97,8 @@ The output should include `course`.
 
 ## Keep the cluster
 
-Do **not** delete the cluster yet. Exercises 02–05 use it.
+Do **not** delete the cluster yet. Exercises 02–05 use it. Keep an Ubuntu
+terminal open too, so WSL does not stop the distribution.
 
 ## Checkpoint
 
@@ -108,7 +110,40 @@ Do **not** delete the cluster yet. Exercises 02–05 use it.
 ## Troubleshooting
 
 **`Cannot connect to the Docker daemon`** — Docker is not running. Start it and
-retry.
+retry:
+
+```bash
+sudo systemctl start docker
+```
+
+**The cluster stopped after closing Ubuntu, `wsl --shutdown`, or a Windows
+restart** — start the node containers again:
+
+```bash
+docker start course-control-plane course-worker course-worker2
+kubectl get nodes
+```
+
+Allow a minute for the nodes to become `Ready`. If they do not, delete and
+recreate the cluster.
+
+**Pods crash with `too many open files`** — raise Ubuntu's inotify limits, then
+recreate the cluster:
+
+```bash
+sudo tee /etc/sysctl.d/99-kind.conf > /dev/null <<'EOF'
+fs.inotify.max_user_watches = 524288
+fs.inotify.max_user_instances = 512
+EOF
+sudo sysctl --system
+```
+
+**Creation fails with `error adding pid ... to cgroups`** — update WSL from
+PowerShell with `wsl --update`, then `wsl --shutdown`, and reopen Ubuntu. Inside
+Ubuntu, `stat -fc %T /sys/fs/cgroup` should print `cgroup2fs`.
+
+**Pods are evicted or the cluster is very slow** — check `free -h`. If WSL has
+less than about 4 GB, raise its memory limit as shown in Module 0, exercise 00.
 
 **`node(s) didn't reach Ready`** — check the control-plane Pods:
 

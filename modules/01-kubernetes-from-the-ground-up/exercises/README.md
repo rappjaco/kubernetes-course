@@ -9,77 +9,68 @@ the instructor, or work through them on your own.
 
 ## Prerequisites
 
-- Docker Engine or Docker Desktop, installed and running. Module 0, exercise 01
-  covers the Linux install.
-- `kubectl` and `kind` on your `PATH`.
-- About 4 GB of RAM available to Docker and 10 GB of free disk.
+- Ubuntu 24.04 or 26.04 on WSL 2, with systemd. See
+  [Module 0, exercise 00](../../00-containers-with-docker/exercises/00-set-up-wsl-ubuntu.md).
+- Docker Engine installed inside Ubuntu, usable without `sudo`. See
+  [Module 0, exercise 01](../../00-containers-with-docker/exercises/01-install-docker-ubuntu.md).
+- About 4 GB of RAM available to WSL and 10 GB of free disk. Check with
+  `free -h` and `df -h ~`.
 - Internet access for the kind node image and application images.
+- The course repository in your Linux home directory, not under `/mnt/c`.
 
-These labs run on Linux, macOS, or Windows with WSL2. On macOS and Windows,
-Docker Desktop must be running before `kind create cluster`.
+Run every command in the **Ubuntu** terminal unless a step says PowerShell. Keep
+an Ubuntu terminal open while the cluster exists: WSL can stop an idle
+distribution, which stops the cluster.
 
 ## Install kind and kubectl
 
-Use the section for your platform. You only need one.
+Install the Linux versions inside Ubuntu. Windows versions of these tools use a
+different kubeconfig and will not see the cluster by default.
 
-### Arch Linux
-
-Both tools are in the official repositories:
+First, pick the right build for your processor (`amd64` for most PCs, `arm64`
+for Windows on Arm):
 
 ```bash
-sudo pacman -Syu
-sudo pacman -S kind kubectl
+ARCH="$(dpkg --print-architecture)"
+echo "$ARCH"
+cd /tmp
 ```
-
-### Ubuntu / Debian / Fedora (binary install)
 
 Install `kubectl` from the official Kubernetes release:
 
 ```bash
-KUBECTL_VERSION="$(curl -L -s https://dl.k8s.io/release/stable.txt)"
-curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
-chmod +x kubectl
-sudo mv kubectl /usr/local/bin/kubectl
-kubectl version --client
+KUBECTL_VERSION="$(curl -fsSL https://dl.k8s.io/release/stable.txt)"
+curl -fLO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl"
+curl -fLO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${ARCH}/kubectl.sha256"
+echo "$(cat kubectl.sha256)  kubectl" | sha256sum --check
+sudo install -m 0755 kubectl /usr/local/bin/kubectl
 ```
 
-On arm64, replace `amd64` with `arm64` in the URL.
+The checksum line must print `kubectl: OK`. If it does not, stop and download
+the file again.
 
-Install kind from its release binary. This course uses kind **v0.33.0**; if a
-newer release is current, use its version in the URL:
+Install kind from its release binary. This course uses kind **v0.33.0**:
 
 ```bash
 KIND_VERSION="v0.33.0"
-curl -Lo ./kind \
-    "https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-amd64"
-chmod +x ./kind
-sudo mv ./kind /usr/local/bin/kind
-kind version
+curl -fLo kind \
+    "https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-${ARCH}"
+sudo install -m 0755 kind /usr/local/bin/kind
+rm -f kubectl kubectl.sha256 kind
 ```
-
-On arm64, replace `kind-linux-amd64` with `kind-linux-arm64`.
-
-### macOS
-
-```bash
-brew install kind kubectl
-```
-
-### Windows
-
-Use WSL2 and follow the Linux instructions inside the WSL2 distribution. Docker
-Desktop must be running with the WSL2 backend.
 
 ### Verify everything
 
 ```bash
-docker info --format '{{.ServerVersion}}'
+hash -r
+type kubectl kind
+docker info --format '{{.OperatingSystem}}'
 kind version
 kubectl version --client
 ```
 
-All three must succeed before you continue. If `docker info` fails, start
-Docker.
+All of these must succeed, and `docker info` must print your Ubuntu release. No
+tool path should start with `/mnt/c/`.
 
 ## Exercise index
 
@@ -119,8 +110,12 @@ kind delete cluster --name course
 
 ## Troubleshooting basics
 
-**`Cannot connect to the Docker daemon`** — start Docker and retry. kind creates
-Docker containers, so Docker must be running.
+**`Cannot connect to the Docker daemon`** — start Docker with
+`sudo systemctl start docker` and retry. kind creates Docker containers, so
+Docker must be running.
+
+**The cluster disappeared after closing Ubuntu or restarting Windows** — see
+[exercise 01](01-build-a-kind-cluster.md#troubleshooting).
 
 **`kind: command not found`** — the binary is not on `PATH`. Move it to
 `/usr/local/bin` or add its directory to `PATH`.

@@ -78,8 +78,8 @@ text(s, 0.55, 5.15, 12.2, 1.1,
      "objects it touches, which controller reacts, and which node does the work.",
      size=17, color=INK2, line_spacing=1.2)
 text(s, 0.55, 6.15, 12.2, 0.5,
-     "Five exercise breaks build a kind cluster. No prior cluster experience "
-     "required.",
+     "Five exercise breaks build a kind cluster in Ubuntu on WSL 2. No prior "
+     "cluster experience required.",
      size=12, color=MUTED)
 add_notes(s, "Set expectations for the module. We are not learning commands "
              "first \u2014 we are learning the system that commands talk to. "
@@ -757,12 +757,13 @@ add_notes(s, "The thermostat is the cleanest analogy for reconciliation: "
 # 22 -- kind architecture ---------------------------------------------------
 s = content(deck, "LAB SETUP  \u00b7  KIND", "kind: a cluster inside Docker")
 text(s, 0.55, 1.55, 12.2, 0.35,
-     "kind runs each Kubernetes node as a Docker container on your machine.",
+     "kind runs each Kubernetes node as a Docker container. Ours run in Ubuntu "
+     "on WSL 2.",
      size=13, color=MUTED)
 rect(s, 2.95, 1.95, 9.8, 4.35, fill=SOFT, line=LINE,
      shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.04)
 text(s, 3.15, 2.08, 9.4, 0.3,
-     "DOCKER ENGINE  \u00b7  one container per node", size=9.5, bold=True,
+     "UBUNTU ON WSL 2  \u00b7  DOCKER ENGINE  \u00b7  one container per node", size=9.5, bold=True,
      color=ACCENT, spc=110)
 rect(s, 0.55, 2.65, 1.9, 0.95, fill=INK,
      shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
@@ -803,11 +804,11 @@ for name, x in workers:
         shape_text(pod, "pod", size=7.5, color=ACCENT_DK)
 text(s, 0.55, 6.45, 12.2, 0.4,
      "Each node is a Docker container. Inside it, kubelet \u2192 containerd "
-     "\u2192 Pods; every container shares the host kernel.", size=10.5,
+     "\u2192 Pods; every container shares the WSL 2 kernel.", size=10.5,
      color=MUTED, align=PP_ALIGN.CENTER)
 add_notes(s, "kind stands for Kubernetes IN Docker. It creates one Docker "
              "container per Kubernetes node, so the whole cluster is just a "
-             "few containers on your machine. The control-plane container "
+             "few containers in Ubuntu on WSL 2. The control-plane container "
              "runs etcd, the API server, the scheduler, and the controller "
              "manager as static Pods, plus kubelet and containerd. The worker "
              "containers run kubelet, containerd, and kube-proxy, and your "
@@ -821,7 +822,7 @@ s = demo_slide(
     deck, "01", "15 MIN", "Build a cluster with kind",
     "exercises/01-build-a-kind-cluster.md",
     [
-        "Verify Docker, kind, and kubectl are installed.",
+        "In Ubuntu, verify Docker, kind, and kubectl.",
         "Create a three-node cluster from `kind-config.yaml`.",
         "Confirm three Ready nodes and the control-plane Pods.",
         "Keep this cluster for the rest of the module.",
@@ -841,7 +842,8 @@ add_notes(s, "Pause and build the cluster. kind pulls a node image and starts "
              "kube-system Pods. The first run takes a few minutes because it "
              "downloads the node image; later runs are faster. If Docker is "
              "not running, creation fails immediately. Keep this cluster for "
-             "the rest of the module; delete it only after the last exercise.")
+             "the rest of the module, and keep an Ubuntu terminal open so WSL "
+             "does not stop it; delete it only after the last exercise.")
 
 # =============================================================== PART 1 ====
 s = section_slide(deck, "01", "The API is the Product",
@@ -1321,8 +1323,8 @@ add_notes(s, "Draw the mental picture: a cluster is a control plane plus "
              "brain; workers are hands. Note that the control plane can be "
              "multiple nodes for HA \u2014 etcd needs an odd number for "
              "quorum. On managed Kubernetes (EKS, GKE, AKS) you never see "
-             "these components; locally (kind, minikube) they run as "
-             "containers on your laptop. Same architecture either way.")
+             "these components; in our lab, kind runs them as containers in "
+             "Ubuntu on WSL 2. Same architecture either way.")
 
 # 38 -- control plane components -------------------------------------------
 s = content(deck, K2, "The control plane components")
@@ -2256,7 +2258,8 @@ add_notes(s, "This is the core workload loop. Applying app.yaml creates a "
              "creates a ReplicaSet, which creates Pods; the Service selects "
              "them by label. Scaling changes the desired replica count and "
              "the ReplicaSet reconciles. Port-forward is the simplest way to "
-             "reach a ClusterIP Service from your machine; it is a debugging "
+             "reach a ClusterIP Service from Ubuntu, and from the Windows "
+             "browser at localhost; it is a debugging "
              "tool, not a production ingress. Changing the image starts a "
              "rolling update, and rollback switches to the previous "
              "ReplicaSet. If students finish early, change the ConfigMap and "

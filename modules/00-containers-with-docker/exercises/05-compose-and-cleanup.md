@@ -9,8 +9,8 @@ each other, then tear it down and clean up safely.
 
 ## Prerequisites
 
-Docker Engine and the Compose plugin are installed. You have completed exercises
-01–04, or you already know how to run containers and volumes.
+Docker Engine and the Compose plugin are installed in Ubuntu on WSL 2 (exercises
+00 and 01). Run every command in the Ubuntu terminal.
 
 ## Step 1 — Create the project
 
@@ -52,10 +52,12 @@ resolve to each other, so a real application could reach Redis at `cache:6379`.
 docker compose up -d
 docker compose ps
 docker compose logs
+sleep 2
 curl http://localhost:8080
 ```
 
-You should see two containers running and the page you created.
+You should see two containers running and the page you created. The page is also
+at `http://localhost:8080` in your Windows browser.
 
 ## Step 4 — Prove the services are on the same network
 

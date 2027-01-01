@@ -7,8 +7,8 @@ Context for AI agents and human contributors working in this repository.
 Teaching materials for a beginner-friendly Kubernetes course. Two modules are
 generated from Python:
 
-- **Module 0 — Containers with Docker**: a 28-slide primer with five demo breaks
-  and five labs, including Docker Engine installation on Linux.
+- **Module 0 — Containers with Docker**: a 33-slide primer with six demo breaks
+  and six labs, including WSL 2, Ubuntu, and Docker Engine installation.
 - **Module 1 — Kubernetes, From the Ground Up: The API, the Node, and the Core
   Objects**: a 71-slide deck, history-first and API-first.
 
@@ -37,7 +37,10 @@ technical but plain — no marketing language.
    its `.pptx` must land in the same commit.
 6. **Keep the structure.** Every part gets a divider; every section ends by
    returning to the three-sentence mental model.
-7. **Demos and exercises stay in sync.** Every `demo_slide` names a real file
+7. **Labs assume Ubuntu on WSL 2.** Use Docker Engine inside Ubuntu, not Docker
+   Desktop. Do not add instructions for other distributions or macOS. Label
+   PowerShell steps, and keep files under `/home`, not `/mnt/c`.
+8. **Demos and exercises stay in sync.** Every `demo_slide` names a real file
    under that module's `exercises/`. A command change lands in the slide notes,
    the exercise, and the regenerated deck together.
 
@@ -118,7 +121,7 @@ The design system is shared across modules:
 
 ## Content conventions
 
-- Module 0 kickers: `PART 0 · WHY CONTAINERS`, `PART 1 · THE OPERATING SYSTEM`,
+- Module 0 kickers: `PART 0 · WHY CONTAINERS`, `LAB SETUP · WSL 2`, `PART 1 · THE OPERATING SYSTEM`,
   `PART 2 · DOCKER IN PRACTICE`, `CLOSE`. Section numbers `00`–`02`.
 - Module 1 kickers: `PART 0 · FOUNDATIONS`, `PART 1 · THE KUBERNETES API`,
   `PART 2 · NODES & CONTROL PLANE`, `PART 3 · CORE RESOURCES`, `CLOSE`.
@@ -126,7 +129,7 @@ The design system is shared across modules:
 - **Teach → demo rhythm:** after each major teaching block, insert a
   `demo_slide` tied to a file under `modules/<module>/exercises/`. The break
   pauses the lecture, points at the lab, and shows the terminal commands.
-  Module 0 uses five demo breaks; Module 1 uses five `EXERCISE BREAK` slides
+  Module 0 uses six demo breaks (00–05); Module 1 uses five `EXERCISE BREAK` slides
   around the kind cluster.
 - Each concept slide makes one point. If a slide needs two diagrams plus
   bullets, split it.
@@ -140,7 +143,7 @@ Pass criteria for `check_layout.py`:
 
 - 0 off-page words
 - 0 overlapping text pairs
-- speaker notes on every slide (28/28 Module 0, 71/71 Module 1)
+- speaker notes on every slide (33/33 Module 0, 71/71 Module 1)
 - Edge warnings reviewed (they are usually the footer and are expected)
 
 Then open 3–5 rendered PNGs and inspect them: cover, a demo break, a diagram, a
@@ -156,7 +159,7 @@ visible to every agent working in this repository.
 
 ## Status and roadmap
 
-- Module 0: complete (28 slides, five demo breaks, five labs in
+- Module 0: complete (33 slides, six demo breaks, six labs in
   `modules/00-containers-with-docker/`).
 - Module 1: complete (71 slides, five kind-based exercise breaks, five labs in
   `modules/01-kubernetes-from-the-ground-up/exercises/`).
