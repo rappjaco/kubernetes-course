@@ -50,10 +50,10 @@ resolve to each other, so a real application could reach Redis at `cache:6379`.
 
 ```bash
 docker compose up -d
-docker compose ps
-docker compose logs
+echo "--- SERVICES ---"; docker compose ps
+echo "--- LOGS ---"; docker compose logs
 sleep 2
-curl http://localhost:8080
+echo "--- PAGE ---"; curl http://localhost:8080
 ```
 
 You should see two containers running and the page you created. The page is also
@@ -62,7 +62,7 @@ at `http://localhost:8080` in your Windows browser.
 ## Step 4 — Prove the services are on the same network
 
 ```bash
-docker compose exec cache redis-cli ping
+echo "--- REDIS PING ---"; docker compose exec cache redis-cli ping
 ```
 
 Redis replies `PONG`. The `web` and `cache` containers share a Compose network;
@@ -71,8 +71,8 @@ that is how the service name `cache` resolves.
 Inspect the network if you want to see it:
 
 ```bash
-docker network ls
-docker network inspect "$(basename "$PWD")_default"
+echo "--- NETWORKS ---"; docker network ls
+echo "--- NETWORK DETAILS ---"; docker network inspect "$(basename "$PWD")_default"
 ```
 
 The exact network name is `<project>_default`, where the project name defaults
@@ -82,7 +82,7 @@ to the directory name.
 
 ```bash
 docker compose down
-docker compose ps
+echo "--- SERVICES ---"; docker compose ps
 ```
 
 `docker compose down` removes the containers and the Compose network. It keeps
@@ -91,7 +91,7 @@ named volumes by default; `docker compose down -v` also removes them.
 ## Step 6 — Inspect disk usage and clean up
 
 ```bash
-docker system df
+echo "--- DISK USAGE ---"; docker system df
 docker system prune
 ```
 

@@ -6,6 +6,7 @@ Design goals:
 - Consistent chrome: thin left accent bar, eyebrow kicker, 30pt title, footer.
 - Small vocabulary of diagram primitives so slides feel like one deck.
 """
+import copy
 import re
 
 from pptx import Presentation
@@ -13,7 +14,9 @@ from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR, MSO_AUTO_SIZE
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.oxml.ns import qn
+from pptx.oxml import parse_xml
+from pptx.oxml.ns import nsdecls, qn
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 
 # ---------------------------------------------------------------- palette --
 INK       = RGBColor(0x0F, 0x17, 0x2A)   # near-black navy
@@ -511,3 +514,225 @@ def stmt(slide, text_content, y=2.35, size=34, width=11.2, sub=None,
     if sub:
         text(slide, (SW - width) / 2 + 0.4, y + 1.55, width - 0.8, 0.9, sub,
              size=15, color=MUTED, align=PP_ALIGN.CENTER, line_spacing=1.15)
+
+
+# -------------------------------------------------------------- acronyms --
+
+ACRONYMS = {
+    "AKS": "Azure Kubernetes Service", "API": "application programming interface",
+    "AWS": "Amazon Web Services", "CI": "continuous integration",
+    "CLI": "command-line interface", "CNAME": "canonical name",
+    "CNCF": "Cloud Native Computing Foundation",
+    "CNI": "Container Network Interface", "CPU": "central processing unit",
+    "CRD": "CustomResourceDefinition", "CRI": "Container Runtime Interface",
+    "DNAT": "destination network address translation",
+    "DNS": "Domain Name System", "eBPF": "extended Berkeley Packet Filter",
+    "EKS": "Amazon Elastic Kubernetes Service",
+    "FQDN": "fully qualified domain name", "GA": "General Availability",
+    "GPU": "graphics processing unit", "SSD": "solid-state drive",
+    "GID": "group ID", "GKE": "Google Kubernetes Engine",
+    "gRPC": "gRPC Remote Procedure Calls", "HA": "high availability",
+    "HTML": "HyperText Markup Language", "HTTP": "HyperText Transfer Protocol",
+    "HTTPS": "HTTP Secure", "I/O": "input/output",
+    "IP": "Internet Protocol", "IPC": "inter-process communication",
+    "IPVS": "IP Virtual Server", "JSON": "JavaScript Object Notation",
+    "KV": "key-value", "LB": "load balancer", "LTS": "Long Term Support",
+    "LXC": "Linux Containers", "NAT": "network address translation",
+    "OCI": "Open Container Initiative", "OIDC": "OpenID Connect",
+    "OOM": "out of memory", "OS": "operating system",
+    "PC": "personal computer", "PID": "process ID",
+    "RBAC": "role-based access control", "REST": "Representational State Transfer",
+    "RS": "ReplicaSet", "SIGKILL": "kill signal",
+    "SIGTERM": "termination signal", "SSH": "Secure Shell",
+    "TLS": "Transport Layer Security", "UID": "user ID",
+    "URL": "Uniform Resource Locator", "UTS": "UNIX Time-sharing System",
+    "VIP": "virtual IP address", "VM": "virtual machine",
+    "VS": "Visual Studio", "WSL": "Windows Subsystem for Linux",
+    "YAML": "YAML Ain't Markup Language",
+}
+
+
+def add_acronym_keys(deck):
+    """Spell out each acronym on the first slide that shows it.
+
+    The key sits beside the footer label, so it never moves slide content.
+    Call once, after every slide has been built.
+    """
+    seen = set()
+    for slide in deck.prs.slides:
+        parts = []
+        for shape in slide.shapes:
+            if shape.has_text_frame:
+                parts.append(shape.text_frame.text)
+            elif shape.has_table:
+                parts += [c.text for r in shape.table.rows for c in r.cells]
+        shown = "\n".join(parts)
+        found = []
+        for name, full in ACRONYMS.items():
+            if name in seen:
+                continue
+            match = re.search(rf"(?<![\w]){re.escape(name)}s?(?![\w])", shown)
+            if not match:
+                continue
+            seen.add(name)
+            if full.lower() not in shown.lower():
+                found.append((match.start(), f"{name}: {full}"))
+        if found:
+            key = "  \u00b7  ".join(entry for _, entry in sorted(found))
+            text(slide, 4.0, 7.18, 8.1, 0.3, key, size=8, color=MUTED,
+                 align=PP_ALIGN.RIGHT, line_spacing=1.0)
+
+
+def _acronym_pattern(name):
+    return re.compile(rf"(?<![\w]){re.escape(name)}s?(?![\w])")
+
+
+def _text_frames(slide):
+    for shape in slide.shapes:
+        if shape.has_text_frame:
+            # the footer key is not a link target
+            if shape.top is None or shape.top < Inches(7.15):
+                yield shape.text_frame
+        elif shape.has_table:
+            for row in shape.table.rows:
+                for cell in row.cells:
+                    yield cell.text_frame
+
+
+def _link_run(slide, run, start, end, target):
+    """Make run.text[start:end] jump to the target slide, keeping its style."""
+    full = run.text
+    middle = run._r
+    if start:
+        before = copy.deepcopy(middle)
+        before.text = full[:start]
+        middle.addprevious(before)
+    if full[end:]:
+        after = copy.deepcopy(middle)
+        after.text = full[end:]
+        middle.addnext(after)
+    middle.text = full[start:end]
+    link = middle.get_or_add_rPr().add_hlinkClick(
+        slide.part.relate_to(target.part, RT.SLIDE))
+    link.set("action", "ppaction://hlinksldjump")
+    # keep the text colour instead of the theme's hyperlink blue
+    link.append(parse_xml(
+        f'<a:extLst {nsdecls("a")}>'
+        '<a:ext uri="{A12FA001-AC4F-418D-AE19-62706E023703}">'
+        '<ahyp:hlinkClr xmlns:ahyp="http://schemas.microsoft.com/office/'
+        'drawing/2018/hyperlinkcolor" val="tx"/></a:ext></a:extLst>'))
+
+
+def _first_run(slide, name):
+    pattern = _acronym_pattern(name)
+    for frame in _text_frames(slide):
+        for paragraph in frame.paragraphs:
+            for run in paragraph.runs:
+                match = pattern.search(run.text)
+                if match and run.hyperlink.address is None:
+                    return run, match
+    return None
+
+
+def add_acronym_appendix(deck, per_column=16):
+    """Add appendix slides listing the deck's acronyms, and link to them.
+
+    The first appearance of each acronym jumps to its appendix slide, which
+    has a Back button. Call after add_acronym_keys().
+    """
+    slides = list(deck.prs.slides)
+    first = {}
+    for slide in slides:
+        for name in ACRONYMS:
+            if name not in first:
+                found = _first_run(slide, name)
+                if found:
+                    first[name] = slide
+    names = sorted(first, key=str.lower)
+    per_slide = per_column * 2
+    pages = [names[i:i + per_slide] for i in range(0, len(names), per_slide)]
+    for number, page in enumerate(pages, 1):
+        target = content(deck, "APPENDIX",
+                         f"Acronyms ({number} of {len(pages)})")
+        for i, name in enumerate(page):
+            column, row = divmod(i, per_column)
+            x, y = 0.55 + column * 6.2, 1.65 + row * 0.3
+            text(target, x, y, 1.15, 0.28, name, size=12, bold=True)
+            text(target, x + 1.2, y, 4.8, 0.28, ACRONYMS[name], size=12,
+                 color=INK2)
+        back = rect(target, 11.35, 6.62, 1.4, 0.42, fill=ACCENT,
+                    shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.2)
+        shape_text(back, "\u2190 Back", size=11, bold=True)
+        jump = back._element.nvSpPr.cNvPr.get_or_add_hlinkClick()
+        jump.set(qn("r:id"), "")
+        jump.set("action",
+                 "ppaction://hlinkshowjump?jump=lastslideviewed")
+        add_notes(target, "Reference only; there is no need to present this "
+                          "slide. Clicking an acronym the first time it "
+                          "appears in the deck jumps here. During the slide "
+                          "show, the Back button returns to the slide you "
+                          "came from. Students can also use these pages as a "
+                          "glossary while they work through the exercises.")
+        for name in page:
+            # looked up again: earlier links split runs on the same slide
+            run, match = _first_run(first[name], name)
+            _link_run(first[name], run, match.start(), match.end(), target)
+
+
+# -------------------------------------------------------------- projects --
+
+# name: (what it is, project site)
+PROJECTS = {
+    "Docker Engine": ("Builds and runs containers on one machine",
+                      "https://docs.docker.com/engine/"),
+    "Docker Compose": ("Runs multi-container apps from one file",
+                       "https://docs.docker.com/compose/"),
+    "Kubernetes": ("Orchestrates containers across a cluster",
+                   "https://kubernetes.io"),
+    "containerd": ("Container runtime used by Docker and Kubernetes",
+                   "https://containerd.io"),
+    "CRI-O": ("Container runtime built for Kubernetes", "https://cri-o.io"),
+    "runc": ("Low-level runtime that creates containers",
+             "https://github.com/opencontainers/runc"),
+    "Kata Containers": ("Runs containers inside lightweight VMs",
+                        "https://katacontainers.io"),
+    "gVisor": ("Sandboxes containers with a user-space kernel",
+               "https://gvisor.dev"),
+    "etcd": ("Key-value store holding cluster state", "https://etcd.io"),
+    "CoreDNS": ("DNS server used inside clusters", "https://coredns.io"),
+    "Helm": ("Package manager for Kubernetes", "https://helm.sh"),
+    "kind": ("Runs Kubernetes nodes as Docker containers",
+             "https://kind.sigs.k8s.io"),
+    "k9s": ("Terminal interface for browsing a cluster", "https://k9scli.io"),
+    "crictl": ("Command-line tool for inspecting CRI runtimes",
+               "https://github.com/kubernetes-sigs/cri-tools"),
+    "Calico": ("Pod networking and network policy",
+               "https://www.tigera.io/project-calico/"),
+    "Cilium": ("Kernel-level networking, security, and visibility",
+               "https://cilium.io"),
+    "Flannel": ("Simple overlay network for Pods",
+                "https://github.com/flannel-io/flannel"),
+    "CNCF": ("Cloud Native Computing Foundation, home of Kubernetes",
+             "https://www.cncf.io"),
+    "Open Container Initiative": ("Standards for images and runtimes",
+                                  "https://opencontainers.org"),
+}
+
+
+def add_project_appendix(deck, names):
+    """Add an appendix slide of projects, each linked to its site."""
+    slide = content(deck, "APPENDIX", "Projects and tools")
+    row_h = min(0.42, 5.0 / len(names))
+    for i, name in enumerate(names):
+        about, url = PROJECTS[name]
+        y = 1.65 + i * row_h
+        text(slide, 0.55, y, 2.3, 0.3, name, size=12, bold=True)
+        text(slide, 2.95, y, 4.8, 0.3, about, size=12, color=INK2)
+        link = text(slide, 7.9, y, 4.9, 0.3, url, size=11, color=ACCENT)
+        link.text_frame.paragraphs[0].runs[0].hyperlink.address = url
+    add_notes(slide, "Reference only; there is no need to present this slide. "
+                     "These are the projects named in the module, with links "
+                     "to their official sites. Point curious students here "
+                     "after class. None of them needs to be installed beyond "
+                     "what the exercises already ask for, and the links open "
+                     "in a browser from the slide show.")

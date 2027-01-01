@@ -17,8 +17,8 @@ cd ~/kubernetes-course/modules/01-kubernetes-from-the-ground-up
 ## Step 1 — See the nodes as Docker containers
 
 ```bash
-docker ps --filter name=course
-kubectl get nodes -o wide
+echo "--- NODE CONTAINERS ---"; docker ps --filter name=course
+echo "--- NODES ---"; kubectl get nodes -o wide
 ```
 
 The Docker containers are the nodes. The Kubernetes node names are the container
@@ -27,7 +27,7 @@ names: `course-control-plane`, `course-worker`, and `course-worker2`.
 ## Step 2 — Inspect the control-plane Pods
 
 ```bash
-kubectl get pods -n kube-system -o wide
+echo "--- SYSTEM PODS ---"; kubectl get pods -n kube-system -o wide
 ```
 
 You should see:
@@ -41,14 +41,14 @@ You should see:
 Read the API server log:
 
 ```bash
-kubectl logs -n kube-system \
+echo "--- API SERVER LOGS ---"; kubectl logs -n kube-system \
     kube-apiserver-course-control-plane --tail=20
 ```
 
 If the Pod name is different, find it:
 
 ```bash
-kubectl get pods -n kube-system | grep apiserver
+echo "--- API SERVER POD ---"; kubectl get pods -n kube-system | grep apiserver
 ```
 
 ## Step 3 — Look through CRI
@@ -56,8 +56,8 @@ kubectl get pods -n kube-system | grep apiserver
 `crictl` talks to containerd inside a node. The kind node image already has it:
 
 ```bash
-docker exec -it course-control-plane crictl ps
-docker exec -it course-worker crictl ps
+echo "--- CONTROL PLANE CONTAINERS ---"; docker exec -it course-control-plane crictl ps
+echo "--- WORKER CONTAINERS ---"; docker exec -it course-worker crictl ps
 ```
 
 Compare what you see with `kubectl get pods -A`. `kubectl` is the API view;
@@ -66,7 +66,7 @@ Compare what you see with `kubectl get pods -A`. `kubectl` is the API view;
 ## Step 4 — Inspect a worker
 
 ```bash
-kubectl describe node course-worker
+echo "--- WORKER DETAILS ---"; kubectl describe node course-worker
 ```
 
 Find:
@@ -78,7 +78,7 @@ Find:
 ## Step 5 — See where the Pods live
 
 ```bash
-kubectl get pods -A -o wide
+echo "--- ALL PODS ---"; kubectl get pods -A -o wide
 ```
 
 The `NODE` column is the scheduler's decision. The `IP` column is the Pod's

@@ -26,7 +26,7 @@ distribution.
 
 ```bash
 docker run -d --name iso alpine:3.20 sleep 3600
-docker ps
+echo "--- CONTAINERS ---"; docker ps
 ```
 
 `sleep 3600` keeps the container running for an hour. Without a long-running
@@ -41,12 +41,12 @@ docker exec -it iso sh
 Inside the container, run:
 
 ```sh
-ps aux
-hostname
-ip addr
-mount | head
-ls /
-cat /proc/1/cgroup
+echo "--- PROCESSES ---"; ps aux
+echo "--- HOSTNAME ---"; hostname
+echo "--- NETWORK ---"; ip addr
+echo "--- MOUNTS ---"; mount | head
+echo "--- FILESYSTEM ---"; ls /
+echo "--- CGROUP ---"; cat /proc/1/cgroup
 exit
 ```
 
@@ -55,24 +55,24 @@ What to notice:
 - `ps aux` shows a very short process list. Your `sleep` process is **PID 1**
   inside this container.
 - `hostname` is the container's own hostname, not the host's.
-- `ip addr` shows the container's network interface and IP, not the host's
+- `ip addr` shows the container's network interface and IP (Internet Protocol), not the host's
   interfaces.
 - `mount` and `ls /` show the Alpine root filesystem from the image, not your
   host's root filesystem.
 - The process sees only its own process tree, network, mounts, hostname, and
-  IPC namespace.
+  IPC (inter-process communication) namespace.
 
 ## Step 3 — Look from the outside
 
 Back in Ubuntu, the host:
 
 ```bash
-docker top iso
-docker inspect -f '{{.State.Pid}}' iso
-ps -ef | grep "sleep 3600"
-sudo lsns -p "$(docker inspect -f '{{.State.Pid}}' iso)"
-cat "/proc/$(docker inspect -f '{{.State.Pid}}' iso)/cgroup"
-docker stats --no-stream iso
+echo "--- CONTAINER PROCESSES ---"; docker top iso
+echo "--- HOST PID ---"; docker inspect -f '{{.State.Pid}}' iso
+echo "--- HOST VIEW ---"; ps -ef | grep "sleep 3600"
+echo "--- NAMESPACES ---"; sudo lsns -p "$(docker inspect -f '{{.State.Pid}}' iso)"
+echo "--- CGROUP ---"; cat "/proc/$(docker inspect -f '{{.State.Pid}}' iso)/cgroup"
+echo "--- USAGE ---"; docker stats --no-stream iso
 ```
 
 What to notice:
@@ -80,7 +80,7 @@ What to notice:
 - The host sees the same `sleep 3600` process with a **different PID**. PID 1
   inside the namespace is not PID 1 on the host.
 - `lsns` lists the namespaces attached to that process: mount, PID, network,
-  UTS, IPC, and usually user and cgroup.
+  UTS (UNIX Time-sharing System), IPC, and usually user and cgroup.
 - `/proc/<pid>/cgroup` shows the cgroup that contains the process. `docker
   stats` reads the same kernel accounting.
 - The container is not a virtual machine: it is a process on the host, with a
@@ -96,7 +96,7 @@ kernel accounting:
 
 ```bash
 docker run -d --name limited --memory 128m --cpus 0.5 alpine:3.20 sleep 3600
-docker stats --no-stream limited
+echo "--- LIMITED USAGE ---"; docker stats --no-stream limited
 ```
 
 The `MEM USAGE / LIMIT` column should show roughly 128 MiB.

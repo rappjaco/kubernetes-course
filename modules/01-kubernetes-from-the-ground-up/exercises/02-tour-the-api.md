@@ -16,8 +16,8 @@ cd ~/kubernetes-course/modules/01-kubernetes-from-the-ground-up
 ## Step 1 — Discover the API
 
 ```bash
-kubectl api-resources
-kubectl api-versions
+echo "--- API RESOURCES ---"; kubectl api-resources
+echo "--- API VERSIONS ---"; kubectl api-versions
 ```
 
 `api-resources` lists the resource types the API server knows, with their
@@ -27,8 +27,8 @@ the group/version pairs.
 Try a resource explanation:
 
 ```bash
-kubectl explain pod
-kubectl explain pod.spec.containers
+echo "--- POD FIELDS ---"; kubectl explain pod
+echo "--- CONTAINER FIELDS ---"; kubectl explain pod.spec.containers
 ```
 
 `kubectl explain` reads the OpenAPI schema from the API server. It is the same
@@ -51,12 +51,12 @@ kubectl get pod -n demo -w
 Press `Ctrl+C` when the Pod is `Running`. Then inspect it:
 
 ```bash
-kubectl get pod -n demo demo-pod -o yaml
-kubectl describe pod -n demo demo-pod
-kubectl logs -n demo demo-pod
+echo "--- YAML ---"; kubectl get pod -n demo demo-pod -o yaml
+echo "--- DESCRIBE ---"; kubectl describe pod -n demo demo-pod
+echo "--- LOGS ---"; kubectl logs -n demo demo-pod
 ```
 
-In the YAML, find:
+In the YAML (YAML Ain't Markup Language), find:
 
 - `metadata.uid` — the server-assigned identity
 - `spec.containers[0].image` — what you asked for
@@ -66,7 +66,7 @@ In the YAML, find:
 ## Step 3 — Read the events
 
 ```bash
-kubectl get events -n demo --sort-by=.lastTimestamp
+echo "--- EVENTS ---"; kubectl get events -n demo --sort-by=.lastTimestamp
 ```
 
 The events show the path: scheduled, pulled, created, started. This is the
@@ -90,8 +90,8 @@ Keep the `demo` namespace for the later exercises.
 ## Optional — see the HTTP request
 
 ```bash
-kubectl -v=8 get pods -n demo
+echo "--- API REQUESTS ---"; kubectl -v=8 get pods -n demo
 ```
 
-The output includes the actual HTTPS request and response. `kubectl` has no
+The output includes the actual HTTPS (HTTP Secure) request and response. `kubectl` has no
 special access; it is an authenticated API client.

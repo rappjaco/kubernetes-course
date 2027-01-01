@@ -16,9 +16,9 @@ command in the Ubuntu terminal.
 
 ```bash
 docker run -d --name web -p 8080:80 nginx:1.27
-docker ps
+echo "--- CONTAINERS ---"; docker ps
 sleep 2
-curl -I http://localhost:8080
+echo "--- HTTP HEADERS ---"; curl -I http://localhost:8080
 ```
 
 `-p 8080:80` maps host port 8080 to container port 80. Without `-p`, the
@@ -29,14 +29,14 @@ Open `http://localhost:8080` in your Windows browser to see the same page.
 ## Step 2 — Read logs and enter the container
 
 ```bash
-docker logs web
+echo "--- LOGS ---"; docker logs web
 docker exec -it web sh
 ```
 
 Inside the container:
 
 ```sh
-ls /usr/share/nginx/html
+echo "--- WEB FILES ---"; ls /usr/share/nginx/html
 exit
 ```
 
@@ -52,7 +52,7 @@ read the file from a new one:
 docker volume create appdata
 docker run --rm -v appdata:/data alpine:3.20 \
     sh -c 'echo hello-from-the-volume > /data/hello.txt'
-docker run --rm -v appdata:/data alpine:3.20 cat /data/hello.txt
+echo "--- VOLUME DATA ---"; docker run --rm -v appdata:/data alpine:3.20 cat /data/hello.txt
 ```
 
 The second container prints `hello-from-the-volume`. The data survived the
@@ -61,8 +61,8 @@ first container because it was stored in the volume, not in the writable layer.
 Inspect the volume:
 
 ```bash
-docker volume ls
-docker volume inspect appdata
+echo "--- VOLUMES ---"; docker volume ls
+echo "--- VOLUME DETAILS ---"; docker volume inspect appdata
 ```
 
 ## Step 4 — Bind-mount a host directory
@@ -82,7 +82,7 @@ Run nginx with the host directory mounted read-only:
 docker run -d --name bind -p 8082:80 \
     -v "$HOME/docker-lab/site:/usr/share/nginx/html:ro" nginx:1.27
 sleep 2
-curl http://localhost:8082
+echo "--- PAGE ---"; curl http://localhost:8082
 ```
 
 Edit the page in Ubuntu with `nano ~/docker-lab/site/index.html`, then curl again. The change
@@ -110,7 +110,7 @@ docker volume rm appdata
 ## Ports and firewalls
 
 Docker publishes ports through its own forwarding rules, which can bypass
-Ubuntu firewall rules managed by `ufw`. With WSL's default NAT networking,
+Ubuntu firewall rules managed by `ufw`. With WSL's default NAT (network address translation) networking,
 other machines cannot normally reach these ports, but mirrored networking or a
 native Ubuntu server can expose them. For local-only services, publish on
 localhost explicitly:

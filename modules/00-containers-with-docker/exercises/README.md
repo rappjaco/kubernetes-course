@@ -4,9 +4,9 @@ Hands-on labs for **Module 0 — Containers with Docker**. Each exercise matches
 demo break in the deck. Run them in class with the instructor, or work through
 them on your own.
 
-Every lab runs in **Ubuntu on WSL 2**, on a Windows 11 or Windows 10 (version
+Every lab runs in **Ubuntu on WSL 2 (Windows Subsystem for Linux)**, on a Windows 11 or Windows 10 (version
 2004 or later) machine. Exercise 00 installs it. You need administrator rights
-on Windows, internet access, and about 10 GB of free disk space. The labs use
+on Windows, internet access, and about 10 GB (gigabytes) of free disk space. The labs use
 Docker Engine inside Ubuntu, not Docker Desktop.
 
 ## Before you start
@@ -49,9 +49,9 @@ Docker Engine inside Ubuntu, not Docker Desktop.
 In Ubuntu, run:
 
 ```bash
-docker info --format '{{.OperatingSystem}}'
-docker compose version
-docker run --rm hello-world
+echo "--- DOCKER OS ---"; docker info --format '{{.OperatingSystem}}'
+echo "--- COMPOSE ---"; docker compose version
+echo "--- HELLO WORLD ---"; docker run --rm hello-world
 ```
 
 If the first command prints your Ubuntu release and the others succeed, skip

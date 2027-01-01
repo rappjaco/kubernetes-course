@@ -9,11 +9,11 @@ the instructor, or work through them on your own.
 
 ## Prerequisites
 
-- Ubuntu 24.04 or 26.04 on WSL 2, with systemd. See
+- Ubuntu 24.04 or 26.04 on WSL 2 (Windows Subsystem for Linux), with systemd. See
   [Module 0, exercise 00](../../00-containers-with-docker/exercises/00-set-up-wsl-ubuntu.md).
 - Docker Engine installed inside Ubuntu, usable without `sudo`. See
   [Module 0, exercise 01](../../00-containers-with-docker/exercises/01-install-docker-ubuntu.md).
-- About 4 GB of RAM available to WSL and 10 GB of free disk. Check with
+- About 4 GB (gigabytes) of RAM (random-access memory) available to WSL and 10 GB of free disk. Check with
   `free -h` and `df -h ~`.
 - Internet access for the kind node image and application images.
 - The course repository in your Linux home directory, not under `/mnt/c`.
@@ -32,7 +32,7 @@ Start with [exercise 00](00-set-up-kind.md).
 | --- | --- | --- | --- |
 | [00 — Set up kubectl, kind, and k9s](00-set-up-kind.md) | 00 | 10 min | Install `kubectl`, kind, and k9s inside Ubuntu and verify them. |
 | [01 — Build a kind cluster](01-build-a-kind-cluster.md) | 01 | 15 min | Create a three-node cluster, verify nodes, and keep it for the rest of the module. |
-| [02 — Tour the API](02-tour-the-api.md) | 02 | 12 min | Discover API resources, apply a Pod manifest, and inspect the result. |
+| [02 — Tour the API](02-tour-the-api.md) | 02 | 12 min | Discover API (application programming interface) resources, apply a Pod manifest, and inspect the result. |
 | [03 — Inspect the cluster](03-inspect-the-cluster.md) | 03 | 12 min | See kind nodes as Docker containers and control-plane Pods through `kubectl` and `crictl`. |
 | [04 — Deploy and expose](04-deploy-and-expose.md) | 04 | 15 min | Apply a ConfigMap, Deployment, and Service; scale, roll out, and roll back. |
 | [05 — Break and fix](05-break-and-fix.md) | 05 | 15 min | Debug Pending, ImagePullBackOff, and CrashLoopBackOff Pods. |
@@ -76,7 +76,7 @@ Docker must be running.
 `/usr/local/bin` or add its directory to `PATH`.
 
 **Nodes stay `NotReady` right after creation** — this is normal for the first
-few seconds while the CNI starts. Wait and run `kubectl get nodes` again.
+few seconds while the CNI (Container Network Interface) starts. Wait and run `kubectl get nodes` again.
 
 **`kubectl` talks to the wrong cluster** — check the context:
 

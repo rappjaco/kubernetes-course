@@ -18,7 +18,7 @@ different kubeconfig and will not see the cluster by default.
 
 ## Step 1 — Pick your build
 
-Pick the right build for your processor (`amd64` for most PCs, `arm64`
+Pick the right build for your processor (`amd64` for most PCs (personal computers), `arm64`
 for Windows on Arm):
 
 ```bash
@@ -77,11 +77,11 @@ again.
 
 ```bash
 hash -r
-type kubectl kind k9s
-docker info --format '{{.OperatingSystem}}'
-kind version
-kubectl version --client
-k9s version
+echo "--- TOOL PATHS ---"; type kubectl kind k9s
+echo "--- DOCKER ---"; docker info --format '{{.OperatingSystem}}'
+echo "--- KIND ---"; kind version
+echo "--- KUBECTL ---"; kubectl version --client
+echo "--- K9S ---"; k9s version
 ```
 
 All of these must succeed, and `docker info` must print your Ubuntu release. No

@@ -17,7 +17,7 @@ cd ~/kubernetes-course/modules/01-kubernetes-from-the-ground-up
 
 ```bash
 kubectl apply -f exercises/manifests/app.yaml
-kubectl get all -n demo
+echo "--- ALL RESOURCES ---"; kubectl get all -n demo
 ```
 
 The manifest creates:
@@ -47,7 +47,7 @@ kubectl port-forward -n demo svc/web 8080:80
 Leave that running. In a second Ubuntu terminal:
 
 ```bash
-curl http://localhost:8080
+echo "--- PAGE ---"; curl http://localhost:8080
 ```
 
 You should see `Hello from kind` from the ConfigMap. Your Windows browser shows
@@ -65,11 +65,11 @@ The ReplicaSet sees the new desired count and creates two more Pods. Press
 `Ctrl+C` when all four are `Running`.
 
 ```bash
-kubectl get rs -n demo
-kubectl get endpoints -n demo web
+echo "--- REPLICASETS ---"; kubectl get rs -n demo
+echo "--- ENDPOINTS ---"; kubectl get endpoints -n demo web
 ```
 
-The Endpoints object lists the Pod IPs behind the Service. It updates as Pods
+The Endpoints object lists the Pod IP (Internet Protocol) addresses behind the Service. It updates as Pods
 come and go.
 
 ## Step 4 — Roll out and roll back
@@ -78,8 +78,8 @@ Change the image:
 
 ```bash
 kubectl set image deploy/web -n demo web=nginx:1.27-alpine
-kubectl rollout status deploy/web -n demo
-kubectl rollout history deploy/web -n demo
+echo "--- ROLLOUT STATUS ---"; kubectl rollout status deploy/web -n demo
+echo "--- ROLLOUT HISTORY ---"; kubectl rollout history deploy/web -n demo
 ```
 
 The Deployment creates a new ReplicaSet and gradually moves traffic to it. Roll
@@ -87,13 +87,13 @@ back to the previous ReplicaSet:
 
 ```bash
 kubectl rollout undo deploy/web -n demo
-kubectl rollout status deploy/web -n demo
+echo "--- ROLLBACK STATUS ---"; kubectl rollout status deploy/web -n demo
 ```
 
 Check the current image:
 
 ```bash
-kubectl get deploy/web -n demo \
+echo "--- IMAGE ---"; kubectl get deploy/web -n demo \
     -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
 ```
 

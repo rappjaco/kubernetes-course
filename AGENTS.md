@@ -7,10 +7,10 @@ Context for AI agents and human contributors working in this repository.
 Teaching materials for a beginner-friendly Kubernetes course. Two modules are
 generated from Python:
 
-- **Module 0 — Containers with Docker**: a 33-slide primer with six demo breaks
+- **Module 0 — Containers with Docker**: a 35-slide primer with six demo breaks
   and six labs, including WSL 2, Ubuntu, and Docker Engine installation.
 - **Module 1 — Kubernetes, From the Ground Up: The API, the Node, and the Core
-  Objects**: a 70-slide deck, history-first and API-first.
+  Objects**: a 74-slide deck, history-first and API-first.
 
 Module 0 covers the container floor: what a container is, how Linux namespaces,
 cgroups, and filesystems make it work, and the Docker workflow to know before
@@ -131,6 +131,8 @@ The design system is shared across modules:
   pauses the lecture, points at the lab, and shows the terminal commands.
   Module 0 uses six demo breaks (00–05); Module 1 uses six `EXERCISE BREAK` slides (setup, then five kind labs)
   around the kind cluster.
+- A new acronym goes in `ACRONYMS` in `src/deck_lib.py`; the footer key,
+  appendix slide, and link are generated from that list.
 - Each concept slide makes one point. If a slide needs two diagrams plus
   bullets, split it.
 - Code samples are illustrative and short; do not paste multi-screen manifests.
@@ -143,7 +145,7 @@ Pass criteria for `check_layout.py`:
 
 - 0 off-page words
 - 0 overlapping text pairs
-- speaker notes on every slide (33/33 Module 0, 70/70 Module 1)
+- speaker notes on every slide (35/35 Module 0, 74/74 Module 1)
 - Edge warnings reviewed (they are usually the footer and are expected)
 
 Then open 3–5 rendered PNGs and inspect them: cover, a demo break, a diagram, a
@@ -159,9 +161,9 @@ visible to every agent working in this repository.
 
 ## Status and roadmap
 
-- Module 0: complete (33 slides, six demo breaks, six labs in
+- Module 0: complete (35 slides, six demo breaks, six labs in
   `modules/00-containers-with-docker/`).
-- Module 1: complete (70 slides, six exercise breaks, six labs in
+- Module 1: complete (74 slides, six exercise breaks, six labs in
   `modules/01-kubernetes-from-the-ground-up/exercises/`).
 - Next: deeper Module 1 labs (more failure scenarios and manifests), then
   Module 2 in `modules/02-workloads-in-depth/` (StatefulSets,

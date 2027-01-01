@@ -13,7 +13,8 @@ ROOT = MODULE_DIR.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from deck_lib import (
-    Deck, add_notes, arrow_down, arrow_right, bullets, card, code_block,
+    Deck, add_acronym_appendix, add_acronym_keys, add_notes,
+    add_project_appendix, arrow_down, arrow_right, bullets, card, code_block,
     content, demo_slide, num_badge, pill, rect, section_slide, set_alpha_line,
     shape_text, stmt, table, text, timeline, title_slide,
     ACCENT, ACCENT_LT, ACCENT_DK, AMBER, AMBER_LT, CODE_FG, FAINT, INK, INK2,
@@ -49,7 +50,7 @@ add_notes(s, "Welcome. Set logistics first (recording, repo, how to ask "
              "questions), then the promise: this module is not a kubectl "
              "tour. We start forty years before Kubernetes was announced, "
              "because the constraints of container isolation explain almost "
-             "every design decision we will meet. Expect 70 slides and four "
+             "every design decision we will meet. Expect 71 slides and four "
              "parts; plan two sessions or one long workshop.")
 
 # 2 -- agenda --------------------------------------------------------------
@@ -88,7 +89,7 @@ add_notes(s, "Set expectations for the module. We are not learning commands "
              "resources are the vocabulary. If students completed Module 0, "
              "Part 0 is a fast recap; if not, containers are explained from "
              "zero. Six exercise breaks build a three-node kind cluster and "
-             "use it throughout. Promise: by slide 70, a Deployment YAML will "
+             "use it throughout. Promise: by slide 71, a Deployment YAML will "
              "read like a sentence.")
 
 # 3 -- section divider -----------------------------------------------------
@@ -965,7 +966,7 @@ bullets(s, 0.55, 1.8, 6.7, 4.8, [
     "**Kind** is the object type (`Deployment`); the **resource** is its "
     "plural (`deployments`).",
     "Stability channels: **alpha** (off by default), **beta** (on, may "
-    "change), **stable** (GA).",
+    "change), **stable** (GA, General Availability).",
     "The same kind can exist in several versions; the server converts "
     "between them.",
 ], size=14.5, gap=10)
@@ -1222,9 +1223,9 @@ for name in cp:
 text(s, 0.8, 5.55, 3.6, 0.7,
      "Can run as 1 node (dev) or 3\u20135 for HA.", size=9.5, color=MUTED,
      line_spacing=1.1)
-arrow_right(s, 4.75, 4.0, w=0.45, h=0.3, color=ACCENT)
-text(s, 5.15, 3.55, 1.4, 0.7, "HTTPS\n+ watch", size=8.5, color=MUTED,
-     line_spacing=1.1)
+arrow_right(s, 4.875, 4.0, w=0.45, h=0.3, color=ACCENT)
+text(s, 4.65, 3.55, 0.9, 0.4, "HTTPS\n+ watch", size=8.5, color=MUTED,
+     align=PP_ALIGN.CENTER, line_spacing=1.1)
 nodes = [
     ("node-1", ["kubelet", "containerd", "kube-proxy"], "10.244.1.0/24"),
     ("node-2", ["kubelet", "containerd", "kube-proxy"], "10.244.2.0/24"),
@@ -1306,7 +1307,7 @@ node_comps = [
      "drives the runtime, runs probes.", ACCENT, 0.8, 2.4, 3.5, 1.35),
     ("container runtime", "containerd or CRI-O. Pulls images, creates "
      "sandboxes, starts containers.", TEAL, 4.45, 2.4, 3.45, 1.35),
-    ("kube-proxy", "Programs iptables/IPVS so ClusterIPs reach pods on "
+    ("kube-proxy", "Programs iptables/nftables so ClusterIPs reach pods on "
      "this node.", PURPLE, 0.8, 3.9, 3.5, 1.35),
     ("CNI plugin", "Assigns pod IPs and routes traffic between nodes.", AMBER,
      4.45, 3.9, 3.45, 1.35),
@@ -1339,31 +1340,13 @@ add_notes(s, "The worker node is simpler than people expect: kubelet, a "
 
 # 39 -- apply end to end ---------------------------------------------------
 s = content(deck, K2, "kubectl apply, end to end")
-steps = [
-    ("1", "kubectl sends the manifest to the API server as a POST or PATCH."),
-    ("2", "The server authenticates, authorizes, admits, validates, and "
-     "persists the object to etcd."),
-    ("3", "The deployment controller notices a new Deployment and creates a "
-     "ReplicaSet for it."),
-    ("4", "The ReplicaSet controller sees 0 of 3 and creates three Pods "
-     "with no node assigned."),
-    ("5", "The scheduler filters and scores nodes, then binds each Pod by "
-     "writing nodeName."),
-    ("6", "The kubelet on each chosen node sees a Pod assigned to it."),
-    ("7", "The kubelet calls the CRI: pull image, start sandbox, start "
-     "containers, run probes."),
-    ("8", "Status flows back up: Pod \u2192 ReplicaSet \u2192 Deployment, "
-     "and Service endpoints update."),
-]
-for i, (num, body) in enumerate(steps):
-    col = i // 4
-    row = i % 4
-    x = 0.55 + col * 6.25
-    y = 1.8 + row * 1.22
-    num_badge(s, x, y + 0.02, 0.44, num, fill=ACCENT if col == 0 else TEAL,
-              size=12)
-    text(s, x + 0.62, y, 5.55, 1.05, body, size=11, color=INK2,
-         line_spacing=1.1)
+# The steps live in make_apply_gif.py; rerun it after changing them.
+gif = s.shapes.add_picture(
+    str(Path(__file__).parent / "assets" / "apply-end-to-end.gif"),
+    Inches(0.55), Inches(1.65), width=Inches(12.2))
+gif._element.nvPicPr.cNvPr.set(
+    "descr", "Animation of kubectl apply in eight steps: kubectl, API "
+    "server, etcd, controllers, scheduler, kubelet, runtime, and status.")
 text(s, 0.55, 6.7, 12.2, 0.35,
      "This single flow is the backbone of everything that follows.",
      size=10.5, italic=True, color=MUTED, align=PP_ALIGN.CENTER)
@@ -1375,7 +1358,9 @@ add_notes(s, "This is the slide to slow down on. Trace the manifest through "
              "two different kinds of 'creation': controllers create new "
              "objects via the API, while kubelet creates Linux processes. "
              "Ask students to reproduce this from memory; it is the "
-             "backbone of debugging later.")
+             "backbone of debugging later. The animation plays by itself "
+             "in the slide show and loops; each step holds for about three "
+             "seconds.")
 
 # 40 -- scheduler ----------------------------------------------------------
 s = content(deck, K2, "The scheduler: where pods land")
@@ -1414,7 +1399,43 @@ add_notes(s, "Scheduling is a two-pass algorithm: filter removes impossible "
              "attraction. The scheduler's only output is the nodeName "
              "field; everything else is the kubelet's job.")
 
-# 41 -- kubelet ------------------------------------------------------------
+# 41 -- taints, tolerations, affinity --------------------------------------
+s = content(deck, K2, "Taints, tolerations, and affinity")
+text(s, 0.55, 1.5, 12.2, 0.35,
+     "Rules that steer which Pods can, or should, land on which nodes.",
+     size=13, color=MUTED)
+table(s, 0.55, 2.0, 12.2, [
+    ["Term", "Set on", "What it does", "Example"],
+    ["Taint", "Node", "Keeps Pods away unless they tolerate it",
+     "Reserve a node for GPU work"],
+    ["Toleration", "Pod", "Allows a Pod onto a tainted node",
+     "The GPU job may run there"],
+    ["Affinity", "Pod", "Attracts a Pod to certain nodes or Pods",
+     "Run on nodes with SSDs"],
+    ["Anti-affinity", "Pod", "Keeps Pods apart from each other",
+     "Spread 3 replicas over 3 nodes"],
+], [2.0, 1.1, 5.0, 4.1], row_h=0.46, size=12, header_size=11)
+code_block(s, 0.55, 4.6, 6.6, 1.35,
+           "# taint a node: no new Pods without a toleration\n"
+           "$ kubectl taint nodes node-1 gpu=true:NoSchedule\n"
+           "# remove it again (note the trailing dash)\n"
+           "$ kubectl taint nodes node-1 gpu=true:NoSchedule-",
+           size=10.5)
+text(s, 7.5, 4.65, 5.25, 1.3,
+     "**A toleration only grants permission.** It does not send the Pod to "
+     "that node. To dedicate a node, use a taint and toleration to keep "
+     "others off, and node affinity to bring your Pods to it.",
+     size=13, color=INK2, line_spacing=1.15)
+add_notes(s, "Use a bouncer and a guest list. A taint is the bouncer on a "
+             "node, turning Pods away. A toleration is the Pod's pass to get "
+             "past, but holding a pass does not make anyone go to that club. "
+             "Affinity is the Pod's own preference about where to go. It can "
+             "be required or preferred; anti-affinity keeps replicas on "
+             "separate nodes so one failure does not take them all. The "
+             "control-plane node usually carries a taint, which is why your "
+             "Pods land on the workers.")
+
+# 42 -- kubelet ------------------------------------------------------------
 s = content(deck, K2, "The kubelet: the node's agent")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Watches the API for Pods whose `spec.nodeName` is this node.",
@@ -1450,48 +1471,50 @@ add_notes(s, "The kubelet is the node's supervisor. It does not decide "
              "apps from being killed early. The kubelet also reports node "
              "conditions and resource pressure.")
 
-# 42 -- CRI ----------------------------------------------------------------
-s = content(deck, K2, "Container runtimes and the CRI")
-center = rect(s, 0.55, 2.1, 2.9, 1.5, fill=ACCENT_LT, line=ACCENT,
-              shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
-text(s, 0.75, 2.28, 2.5, 0.3, "kubelet", size=14, bold=True, color=ACCENT_DK)
-text(s, 0.75, 2.62, 2.55, 0.8, "speaks CRI:\na gRPC contract", size=9.5,
-     color=INK2, line_spacing=1.15)
-arrow_right(s, 3.55, 2.7, w=0.6, h=0.32)
-rts = [
-    ("containerd", "the former Docker engine", TEAL, 4.35, 1.95),
-    ("CRI-O", "Red Hat's CRI-native runtime", PURPLE, 4.35, 3.35),
-]
-for name, desc, color, x, y in rts:
-    rect(s, x, y, 3.2, 1.1, fill=WHITE, line=color,
-         shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
-    text(s, x + 0.2, y + 0.14, 2.8, 0.3, name, size=12.5, bold=True,
-         color=INK)
-    text(s, x + 0.2, y + 0.48, 2.8, 0.5, desc, size=9.3, color=MUTED)
-arrow_down(s, 5.8, 3.05, w=0.28, h=0.28, color=MUTED)
-rect(s, 4.35, 4.75, 3.2, 0.85, fill=SOFT, line=LINE,
-     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
-text(s, 4.55, 4.87, 2.85, 0.6, "OCI images + OCI runtime bundle", size=10,
-     color=INK2, line_spacing=1.05)
-bullets(s, 8.0, 1.95, 4.7, 4.6, [
-    "**CRI** = Container Runtime Interface. It exists so the runtime is "
-    "swappable.",
-    "The runtime pulls images, creates a **pause sandbox**, then starts "
-    "containers inside it.",
-    "**OCI** specs define images and runtimes \u2014 that is why a Docker "
-    "image runs anywhere.",
-    "Kata and gVisor plug in behind the same CRI for stronger isolation.",
-], size=12, color=INK2, gap=10)
-add_notes(s, "The CRI is an interface, not an implementation: a small gRPC "
-             "API with container and image services. containerd is the "
-             "Docker engine extracted and donated to CNCF; CRI-O is a "
-             "minimal CRI-native runtime. The pause (sandbox) container is "
-             "what holds the pod's namespaces so the app containers can "
-             "share them. Debugging tool: crictl, which talks CRI directly "
-             "on the node. This slide pays off the dockershim story from "
-             "Part 0.")
+# 43 -- probes -------------------------------------------------------------
+s = content(deck, K2, "Probes: how the kubelet checks health")
+text(s, 0.55, 1.5, 12.2, 0.35,
+     "The kubelet runs these checks against each container that defines them.",
+     size=13, color=MUTED)
+table(s, 0.55, 2.0, 7.4, [
+    ["Probe", "Question", "If it keeps failing"],
+    ["startup", "Has the app finished starting?",
+     "Container is restarted"],
+    ["readiness", "Can it take traffic now?",
+     "Removed from Service endpoints"],
+    ["liveness", "Is it still working?", "Container is restarted"],
+], [1.4, 3.0, 3.0], row_h=0.55, size=12, header_size=11)
+code_block(s, 8.15, 2.0, 4.6, 3.9,
+           "startupProbe:\n"
+           "  httpGet: {path: /healthz, port: 8080}\n"
+           "  failureThreshold: 30\n"
+           "  periodSeconds: 2\n"
+           "readinessProbe:\n"
+           "  httpGet: {path: /ready, port: 8080}\n"
+           "  periodSeconds: 5\n"
+           "livenessProbe:\n"
+           "  httpGet: {path: /healthz, port: 8080}\n"
+           "  periodSeconds: 10",
+           size=10.5, label="container spec")
+bullets(s, 0.55, 4.5, 7.4, 2.0, [
+    "Check methods: `httpGet`, `tcpSocket`, `exec`, and `grpc`.",
+    "A startup probe holds back the other two until it succeeds.",
+    "Defaults: every 10 seconds, 1-second timeout, 3 failures in a row.",
+], size=13, gap=8)
+text(s, 0.55, 6.55, 12.2, 0.4,
+     "Keep liveness checks simple: if they depend on a database, an outage "
+     "there can restart every Pod.",
+     size=11, color=MUTED, align=PP_ALIGN.CENTER)
+add_notes(s, "Use a new employee as the analogy. Startup asks whether they "
+             "have finished onboarding. Readiness asks whether they can take "
+             "a customer right now; if not, send customers elsewhere. "
+             "Liveness asks whether they have stopped responding entirely, "
+             "and the only remedy is a restart. In the example, the startup "
+             "probe allows up to sixty seconds, thirty failures two seconds "
+             "apart. A container with no probes counts as ready once it is "
+             "running.")
 
-# 43 -- pod lifecycle ------------------------------------------------------
+# 44 -- pod lifecycle ------------------------------------------------------
 s = content(deck, K2, "Pod lifecycle")
 states = [
     ("Pending", "accepted, not running yet", AMBER_LT, AMBER, 0.55),
@@ -1541,7 +1564,7 @@ add_notes(s, "Distinguish pod phase from container state: a pod can be "
              "different from a controller-managed one \u2014 controllers "
              "replace pods; the kubelet restarts containers.")
 
-# 44 -- pod network --------------------------------------------------------
+# 45 -- pod network --------------------------------------------------------
 s = content(deck, K2, "The pod network")
 nodes = [
     ("node-1", ["10.244.1.2", "10.244.1.3"], 0.55),
@@ -1583,30 +1606,52 @@ add_notes(s, "The networking model is one of the hardest parts for "
              "The next slide shows how the virtual Service layer sits on "
              "top.")
 
-# 45 -- kube-proxy ---------------------------------------------------------
+# 46 -- kube-proxy ---------------------------------------------------------
 s = content(deck, K2, "kube-proxy and the service dataplane")
-rect(s, 0.55, 1.9, 3.4, 1.2, fill=ACCENT_LT, line=ACCENT,
-     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
-text(s, 0.75, 2.03, 3.0, 0.3, "Service ClusterIP", size=11.5, bold=True,
-     color=ACCENT_DK)
-text(s, 0.75, 2.38, 3.0, 0.5, "10.96.0.10:80", size=13, color=INK2, font=MONO)
-arrow_right(s, 4.1, 2.4, w=0.8, h=0.32, color=ACCENT)
-text(s, 3.95, 1.85, 1.2, 0.5, "DNAT", size=8.5, bold=True, color=ACCENT,
-     align=PP_ALIGN.CENTER)
-pods = [("pod A", "10.244.1.2:8080"), ("pod B", "10.244.2.2:8080"),
-        ("pod C", "10.244.3.2:8080")]
-for i, (name, addr) in enumerate(pods):
-    y = 1.85 + i * 0.62
-    rect(s, 5.15, y, 3.2, 0.52, fill=WHITE, line=LINE,
+def box(x, y, w, h, title, detail, fill, line):
+    rect(s, x, y, w, h, fill=fill, line=line,
+         shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.1)
+    text(s, x + 0.06, y + 0.09, w - 0.12, 0.26, title, size=11, bold=True,
+         color=INK, align=PP_ALIGN.CENTER)
+    text(s, x + 0.06, y + 0.4, w - 0.12, h - 0.44, detail, size=9,
+         color=INK2, align=PP_ALIGN.CENTER, line_spacing=1.05)
+
+
+def note(x, y, w, words, color=MUTED, align=PP_ALIGN.CENTER):
+    text(s, x, y, w, 0.24, words, size=9, color=color, align=align)
+
+
+# top row: what kube-proxy learns
+box(2.4, 1.6, 2.0, 0.9, "kube-proxy", "runs on every node", PURPLE_LT, PURPLE)
+box(5.6, 1.55, 2.85, 1.2, "EndpointSlice",
+    "list of ready Pods\n10.244.1.2   10.244.2.2\n10.244.3.2", SOFT, TEAL)
+rect(s, 4.55, 1.93, 0.9, 0.26, fill=TEAL, shape=MSO_SHAPE.LEFT_ARROW)
+note(4.45, 1.65, 1.1, "watches")
+arrow_down(s, 3.27, 2.6, w=0.26, h=0.62, color=PURPLE)
+note(3.65, 2.78, 2.0, "writes rules", align=PP_ALIGN.LEFT)
+
+# bottom row: the path a request takes
+box(0.55, 3.45, 1.25, 0.8, "client", "a Pod", WHITE, LINE)
+arrow_right(s, 1.88, 3.72, w=0.34, h=0.26, color=ACCENT)
+box(2.3, 3.33, 2.2, 1.04, "Service ClusterIP", "10.96.0.10:80\nvirtual, stable",
+    ACCENT_LT, ACCENT)
+arrow_right(s, 4.62, 3.72, w=1.45, h=0.26, color=ACCENT)
+note(4.55, 3.42, 1.55, "DNAT", color=ACCENT)
+note(4.55, 4.05, 1.55, "picks one Pod")
+for i, (name, addr) in enumerate((("pod A", "10.244.1.2:8080"),
+                                  ("pod B", "10.244.2.2:8080"),
+                                  ("pod C", "10.244.3.2:8080"))):
+    y = 3.14 + i * 0.5
+    chosen = name == "pod B"
+    rect(s, 6.2, y, 2.25, 0.42, fill=ACCENT_LT if chosen else WHITE,
+         line=ACCENT if chosen else LINE,
          shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.2)
-    text(s, 5.3, y + 0.05, 1.1, 0.25, name, size=9.5, bold=True, color=INK)
-    text(s, 6.35, y + 0.07, 1.9, 0.25, addr, size=9, color=MUTED, font=MONO)
-rect(s, 5.15, 3.85, 3.2, 0.5, fill=SOFT, line=LINE,
-     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.2)
-text(s, 5.3, 3.95, 2.9, 0.3, "EndpointSlice", size=9.5, bold=True, color=TEAL)
+    text(s, 6.3, y + 0.09, 0.6, 0.25, name, size=9.5, bold=True, color=INK)
+    text(s, 6.9, y + 0.11, 1.5, 0.25, addr, size=8.5, color=INK2, font=MONO)
 bullets(s, 8.75, 1.85, 4.0, 4.6, [
-    "kube-proxy watches Services and EndpointSlices on every node.",
-    "Programs **iptables / IPVS / nftables** rules: ClusterIP \u2192 pod "
+    "An **EndpointSlice** lists the ready Pods behind a Service. Traffic "
+    "never passes through it.",
+    "Programs **iptables / IPVS (deprecated) / nftables** rules: ClusterIP \u2192 pod "
     "IP.",
     "The ClusterIP is **virtual** \u2014 no process listens on it.",
     "Cilium can replace kube-proxy entirely with eBPF.",
@@ -1625,7 +1670,7 @@ add_notes(s, "Services feel magical until you see the rules. kube-proxy is "
              "Newer clusters may use eBPF (Cilium) and skip kube-proxy "
              "entirely, but the concept is identical.")
 
-# 46 -- node health --------------------------------------------------------
+# 47 -- node health --------------------------------------------------------
 s = content(deck, K2, "Is the node healthy?")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Node conditions: `Ready`, `MemoryPressure`, `DiskPressure`, "
@@ -1661,7 +1706,7 @@ add_notes(s, "Node health is a lease-based liveness check: kubelet renews "
              "cannot move. Exercise 03 inspects node conditions, capacity, "
              "and scheduled Pods with `kubectl describe node`.")
 
-# 47 -- exercise 3 inspect cluster -----------------------------------------
+# 48 -- exercise 3 inspect cluster -----------------------------------------
 s = demo_slide(
     deck, "03", "12 MIN", "Look inside the cluster",
     "exercises/03-inspect-the-cluster.md",
@@ -1702,7 +1747,7 @@ add_notes(s, "Transition to the objects students will actually write. The "
              "the room can place a new object on the resource map, they can "
              "learn the rest from the docs without help.")
 
-# 49 -- resource map -------------------------------------------------------
+# 50 -- resource map -------------------------------------------------------
 s = content(deck, K3, "The resource map")
 groups = [
     ("WORKLOADS", "Pod \u00b7 ReplicaSet \u00b7 Deployment\nStatefulSet \u00b7 "
@@ -1732,7 +1777,7 @@ add_notes(s, "Give the map before the territory. Workloads control pods; "
              "four buckets, which keeps the API from feeling like an "
              "endless list.")
 
-# 50 -- pod ----------------------------------------------------------------
+# 51 -- pod ----------------------------------------------------------------
 s = content(deck, K3, "Pod: the atomic unit")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "The smallest deployable unit: one or more containers **always "
@@ -1767,7 +1812,7 @@ add_notes(s, "A pod is a wrapper around one or more containers that must "
              "config reloaders. Creating a bare pod is fine for learning, "
              "but it has no controller, so nobody replaces it when it dies.")
 
-# 51 -- disposable ---------------------------------------------------------
+# 52 -- disposable ---------------------------------------------------------
 s = content(deck, K3, "Pods are disposable by design")
 bullets(s, 0.55, 1.8, 12.2, 3.4, [
     "A Pod is not a server. Do not SSH into it, hand-edit it, or store "
@@ -1792,7 +1837,7 @@ add_notes(s, "Make the operational rule concrete. Students coming from VMs "
              "If a pod is precious, that is a design smell \u2014 move the "
              "state out.")
 
-# 52 -- multi-container ----------------------------------------------------
+# 53 -- multi-container ----------------------------------------------------
 s = content(deck, K3, "Multi-container pods")
 rect(s, 0.55, 1.9, 7.0, 3.5, fill=SOFT, line=ACCENT, line_w=1.2,
      shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.04)
@@ -1835,7 +1880,7 @@ add_notes(s, "Multi-container pods are an advanced pattern, but the "
              "containers) were introduced in Kubernetes 1.28 and became "
              "beta in 1.29 \u2014 the modern way for mesh proxies.")
 
-# 53 -- replicaset ---------------------------------------------------------
+# 54 -- replicaset ---------------------------------------------------------
 s = content(deck, K3, "ReplicaSet: keep N pods alive")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Desired: `replicas: 3`. The controller creates or deletes Pods to "
@@ -1874,7 +1919,7 @@ add_notes(s, "The ReplicaSet is the simplest controller: compare the number "
              "it has no update strategy: change the template and nothing "
              "happens to existing pods.")
 
-# 54 -- deployment ---------------------------------------------------------
+# 55 -- deployment ---------------------------------------------------------
 s = content(deck, K3, "Deployment: versioned rollouts")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "A Deployment owns **one ReplicaSet per revision**.",
@@ -1908,7 +1953,7 @@ add_notes(s, "The Deployment is the ReplicaSet's manager: each template "
              "readiness probes behave. Rollback flips back to the previous "
              "ReplicaSet \u2014 which is still there, at replicas 0.")
 
-# 55 -- rolling update -----------------------------------------------------
+# 56 -- rolling update -----------------------------------------------------
 s = content(deck, K3, "A rolling update, step by step")
 phases = [
     ("BEFORE", [("v1", True), ("v1", True), ("v1", True)], "old RS: 3 \u00b7 "
@@ -1955,7 +2000,7 @@ add_notes(s, "Walk the three states. The critical detail is readiness: the "
              "4 pods (surge 1) \u2014 capacity costs money, availability "
              "costs money.")
 
-# 56 -- services -----------------------------------------------------------
+# 57 -- services -----------------------------------------------------------
 s = content(deck, K3, "Services: one stable address")
 rect(s, 0.55, 1.95, 3.3, 1.5, fill=ACCENT_LT, line=ACCENT,
      shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
@@ -2004,7 +2049,7 @@ add_notes(s, "A Service is a stable identity in front of ephemeral pods. "
              "the contract, the targetPort is what the container listens "
              "on.")
 
-# 57 -- service types ------------------------------------------------------
+# 58 -- service types ------------------------------------------------------
 s = content(deck, K3, "Service types")
 rows = [
     ["Type", "Reachable from", "Use it for"],
@@ -2032,7 +2077,7 @@ add_notes(s, "Walk the ladder from internal to external. ClusterIP is the "
              "MetalLB. ExternalName is just a DNS alias. Headless returns "
              "pod IPs directly, which StatefulSets use for stable identity.")
 
-# 58 -- DNS ----------------------------------------------------------------
+# 59 -- DNS ----------------------------------------------------------------
 s = content(deck, K3, "DNS inside the cluster")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Every Service gets `<name>.<namespace>.svc.cluster.local`.",
@@ -2064,7 +2109,7 @@ add_notes(s, "DNS is the practical interface to Services. The full name is "
              "if it is down, everything fails in confusing ways. ndots:5 is "
              "the classic latency tuning knob.")
 
-# 59 -- configmaps ---------------------------------------------------------
+# 60 -- configmaps ---------------------------------------------------------
 s = content(deck, K3, "ConfigMaps: config lives outside the image")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Key-value configuration: literals, a file, or a whole directory.",
@@ -2100,7 +2145,7 @@ add_notes(s, "ConfigMaps are the first half of 'configuration as objects'. "
              "Also mention immutable ConfigMaps and the checksum-annotation "
              "trick to force rolling restarts.")
 
-# 60 -- secrets ------------------------------------------------------------
+# 61 -- secrets ------------------------------------------------------------
 s = content(deck, K3, "Secrets: sensitive config, not magic")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Same mechanics as ConfigMaps, but values live in `data` as **base64**.",
@@ -2136,7 +2181,7 @@ add_notes(s, "The most important sentence on this slide: base64 is not "
              "lets you write plaintext in the manifest and the API encodes "
              "it on the way in.")
 
-# 61 -- namespaces ---------------------------------------------------------
+# 62 -- namespaces ---------------------------------------------------------
 s = content(deck, K3, "Namespaces: virtual clusters")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "Names scope objects: `web` in `dev` is a different object from `web` "
@@ -2168,7 +2213,7 @@ add_notes(s, "Namespaces are cheap and useful: team separation, environment "
              "Rule: always specify -n or set a context default; the 'my "
              "deployment disappeared' bug is almost always a namespace mix-up.")
 
-# 62 -- exercise 4 deploy --------------------------------------------------
+# 63 -- exercise 4 deploy --------------------------------------------------
 s = demo_slide(
     deck, "04", "15 MIN", "Deploy, expose, and roll out",
     "exercises/04-deploy-and-expose.md",
@@ -2198,7 +2243,7 @@ add_notes(s, "This is the core workload loop. Applying app.yaml creates a "
              "ReplicaSet. If students finish early, change the ConfigMap and "
              "watch the mounted file update.")
 
-# 63 -- daemonset etc ------------------------------------------------------
+# 64 -- daemonset etc ------------------------------------------------------
 s = content(deck, K3, "The rest of the workload family")
 cards_data = [
     ("DaemonSet", "One Pod on **every** node (or a subset). Log agents, "
@@ -2236,7 +2281,7 @@ add_notes(s, "Complete the workload family so the map is not missing pieces. "
              "per-pod storage \u2014 and it deserves its own treatment, "
              "which it gets later.")
 
-# 64 -- requests limits ----------------------------------------------------
+# 65 -- requests limits ----------------------------------------------------
 s = content(deck, K3, "Requests, limits, and QoS")
 bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "**Requests** are a reservation the scheduler honors. **Limits** are a "
@@ -2271,7 +2316,7 @@ add_notes(s, "Requests vs limits is the resource-management triangle: the "
              "CPU requests and a generous CPU limit. Exercise 05 makes the "
              "request side concrete with a Pod that no node can satisfy.")
 
-# 65 -- exercise 5 debug ---------------------------------------------------
+# 66 -- exercise 5 debug ---------------------------------------------------
 s = demo_slide(
     deck, "05", "15 MIN", "Break it, then debug it",
     "exercises/05-break-and-fix.md",
@@ -2300,7 +2345,7 @@ add_notes(s, "This is the debugging loop every operator uses. The Pending Pod "
              "cluster-wide timeline. Delete each Pod after diagnosing it, and "
              "keep the cluster for cleanup.")
 
-# 66 -- cheat sheet --------------------------------------------------------
+# 67 -- cheat sheet --------------------------------------------------------
 s = content(deck, K3, "Core resources at a glance")
 rows = [
     ["Object", "Scope", "What it is for"],
@@ -2325,7 +2370,7 @@ add_notes(s, "A one-page reference to photograph. Emphasise the Scope "
              "stable address in front of unstable Pods.")
 
 # ================================================================= CLOSE ===
-# 67 -- mental model -------------------------------------------------------
+# 68 -- mental model -------------------------------------------------------
 s = content(deck, "CLOSE", "The mental model in three sentences")
 lines = [
     ("1", "The API is a database of **desired state**."),
@@ -2350,7 +2395,7 @@ add_notes(s, "Close the loop by returning to the one-sentence thesis from "
              "sentences?' Answer: between 2 and 3 \u2014 a loop that writes "
              "a decision into the API.")
 
-# 68 -- kubectl cheat sheet ------------------------------------------------
+# 69 -- kubectl cheat sheet ------------------------------------------------
 s = content(deck, "CLOSE", "kubectl cheat sheet")
 code_block(s, 0.55, 1.85, 6.05, 4.55,
            "$ kubectl get pods -o wide\n"
@@ -2381,7 +2426,7 @@ add_notes(s, "Do not read this list aloud. Point out the four that matter "
              "`kubectl get events --sort-by=.lastTimestamp` \u2014 it "
              "answers most 'why is this stuck' questions.")
 
-# 69 -- gotchas ------------------------------------------------------------
+# 70 -- gotchas ------------------------------------------------------------
 s = content(deck, "CLOSE", "Beginner gotchas")
 gotchas = [
     ("Editing pods directly", "Controllers replace them; your edit vanishes."),
@@ -2413,7 +2458,7 @@ add_notes(s, "Each of these is a real incident someone has had. Pick the "
              "the mental model (pods are servers) and the design (pods are "
              "cattle).")
 
-# 70 -- next ---------------------------------------------------------------
+# 71 -- next ---------------------------------------------------------------
 s, idx = deck.blank()
 rect(s, 0, 0, SW, SH, fill=INK)
 rect(s, 0, 0, 0.22, SH, fill=ACCENT)
@@ -2453,5 +2498,11 @@ cp.author = "Jacob Rapp"
 cp.keywords = "kubernetes, containers, course, beginners"
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
+add_acronym_keys(deck)
+add_acronym_appendix(deck)
+add_project_appendix(deck, [
+    "Kubernetes", "containerd", "CRI-O", "runc", "Kata Containers",
+    "gVisor", "etcd", "CoreDNS", "Calico", "Cilium", "Flannel", "Helm", "kind",
+    "k9s", "crictl", "CNCF", "Open Container Initiative"])
 deck.save(OUT)
 print(f"wrote {OUT} ({deck.count} slides)")

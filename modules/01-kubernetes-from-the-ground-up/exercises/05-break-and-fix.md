@@ -27,8 +27,8 @@ kubectl get namespace demo >/dev/null 2>&1 || kubectl create namespace demo
 
 ```bash
 kubectl apply -f exercises/manifests/pending-pod.yaml
-kubectl get pod -n demo pending-demo
-kubectl describe pod -n demo pending-demo
+echo "--- POD STATUS ---"; kubectl get pod -n demo pending-demo
+echo "--- DESCRIBE ---"; kubectl describe pod -n demo pending-demo
 ```
 
 The Pod stays `Pending`. In the `Events` section, look for a
@@ -51,8 +51,8 @@ kubectl delete pod -n demo pending-demo
 
 ```bash
 kubectl apply -f exercises/manifests/broken-pod.yaml
-kubectl get pod -n demo broken-demo
-kubectl describe pod -n demo broken-demo
+echo "--- POD STATUS ---"; kubectl get pod -n demo broken-demo
+echo "--- DESCRIBE ---"; kubectl describe pod -n demo broken-demo
 ```
 
 The Pod moves from `ErrImagePull` to `ImagePullBackOff`. The events show:
@@ -74,9 +74,9 @@ kubectl delete pod -n demo broken-demo
 
 ```bash
 kubectl apply -f exercises/manifests/crash-pod.yaml
-kubectl get pod -n demo crash-demo
-kubectl logs -n demo crash-demo
-kubectl describe pod -n demo crash-demo
+echo "--- POD STATUS ---"; kubectl get pod -n demo crash-demo
+echo "--- LOGS ---"; kubectl logs -n demo crash-demo
+echo "--- DESCRIBE ---"; kubectl describe pod -n demo crash-demo
 ```
 
 The container prints `crashing` and exits with status 1. The kubelet restarts it
@@ -93,7 +93,7 @@ kubectl delete pod -n demo crash-demo
 ## Step 4 — Read the timeline
 
 ```bash
-kubectl get events -n demo --sort-by=.lastTimestamp
+echo "--- EVENTS ---"; kubectl get events -n demo --sort-by=.lastTimestamp
 ```
 
 Events are namespaced, timestamped, and often the fastest explanation of what

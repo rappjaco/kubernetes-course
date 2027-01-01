@@ -53,13 +53,13 @@ Read it top to bottom:
 ## Step 3 — Build and run
 
 ```bash
-docker build -t my-site:0.1 .
+echo "--- BUILD ---"; docker build -t my-site:0.1 .
 docker run -d --name my-site -p 8081:80 my-site:0.1
 sleep 2
-curl http://localhost:8081
+echo "--- PAGE ---"; curl http://localhost:8081
 ```
 
-You should see the HTML from `site/index.html`. The `-p 8081:80` maps host port
+You should see the HTML (HyperText Markup Language) from `site/index.html`. The `-p 8081:80` maps host port
 8081 to container port 80.
 
 Open `http://localhost:8081` in your Windows browser too. WSL forwards
@@ -88,10 +88,10 @@ to this:
 In nano, press `Ctrl+O` then `Enter` to save, and `Ctrl+X` to exit. Then:
 
 ```bash
-docker build -t my-site:0.2 .
+echo "--- REBUILD ---"; docker build -t my-site:0.2 .
 docker run -d --name my-site-2 -p 8082:80 my-site:0.2
 sleep 2
-curl http://localhost:8082
+echo "--- NEW PAGE ---"; curl http://localhost:8082
 ```
 
 The rebuild should be faster than the first build: the `FROM` layer is
@@ -100,7 +100,7 @@ unchanged, so Docker reuses it. Only the `COPY` layer changes.
 Inspect the layers:
 
 ```bash
-docker image history my-site:0.2
+echo "--- IMAGE LAYERS ---"; docker image history my-site:0.2
 ```
 
 The history shows the base image layers and the layer created by `COPY`.

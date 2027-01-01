@@ -23,9 +23,9 @@ cd ~/kubernetes-course/modules/01-kubernetes-from-the-ground-up
 ## Step 1 — Verify the tools
 
 ```bash
-docker info --format '{{.ServerVersion}}'
-kind version
-kubectl version --client
+echo "--- DOCKER ---"; docker info --format '{{.ServerVersion}}'
+echo "--- KIND ---"; kind version
+echo "--- KUBECTL ---"; kubectl version --client
 ```
 
 All three must succeed. If `docker info` fails, start Docker with
@@ -34,7 +34,7 @@ All three must succeed. If `docker info` fails, start Docker with
 ## Step 2 — Inspect the cluster config
 
 ```bash
-cat exercises/kind-config.yaml
+echo "--- KIND CONFIG ---"; cat exercises/kind-config.yaml
 ```
 
 The config asks for one control-plane node and two workers. kind creates one
@@ -62,10 +62,10 @@ switches to it.
 ## Step 4 — Verify the cluster
 
 ```bash
-kubectl config current-context
-kubectl cluster-info
-kubectl get nodes -o wide
-kubectl get pods -n kube-system
+echo "--- CONTEXT ---"; kubectl config current-context
+echo "--- CLUSTER INFO ---"; kubectl cluster-info
+echo "--- NODES ---"; kubectl get nodes -o wide
+echo "--- SYSTEM PODS ---"; kubectl get pods -n kube-system
 ```
 
 Expected:
@@ -82,7 +82,7 @@ run `kubectl get nodes` again.
 ## Step 5 — See the nodes as Docker containers
 
 ```bash
-docker ps --filter name=course
+echo "--- NODE CONTAINERS ---"; docker ps --filter name=course
 ```
 
 You should see three containers. That is the whole trick: a kind node is a
@@ -90,7 +90,7 @@ Docker container running kubelet and containerd, plus the Kubernetes components
 for that node.
 
 ```bash
-kind get clusters
+echo "--- CLUSTERS ---"; kind get clusters
 ```
 
 The output should include `course`.

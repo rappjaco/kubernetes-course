@@ -13,7 +13,8 @@ ROOT = MODULE_DIR.parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from deck_lib import (
-    Deck, add_notes, arrow_down, arrow_right, bullets, card, code_block,
+    Deck, add_acronym_appendix, add_acronym_keys, add_notes,
+    add_project_appendix, arrow_down, arrow_right, bullets, card, code_block,
     content, demo_slide, num_badge, pill, rect, section_slide, set_alpha_line,
     shape_text, stmt, table, text, timeline, title_slide,
     ACCENT, ACCENT_LT, ACCENT_DK, AMBER, AMBER_LT, CODE_FG, FAINT, INK, INK2,
@@ -1182,5 +1183,9 @@ cp.author = "Jacob Rapp"
 cp.keywords = "containers, docker, wsl, ubuntu, linux, namespaces, cgroups, course"
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
+add_acronym_keys(deck)
+add_acronym_appendix(deck)
+add_project_appendix(deck, [
+    "Docker Engine", "Docker Compose", "containerd", "runc"])
 deck.save(OUT)
 print(f"wrote {OUT} ({deck.count} slides)")

@@ -21,8 +21,8 @@ unless the step says PowerShell.
 ## Step 0 — Check for an existing Docker
 
 ```bash
-type -a docker
-ls -l /usr/bin/docker
+echo "--- DOCKER PATHS ---"; type -a docker
+echo "--- DOCKER FILE ---"; ls -l /usr/bin/docker
 ```
 
 | Result | Meaning | What to do |
@@ -34,9 +34,9 @@ ls -l /usr/bin/docker
 If Docker is already installed in Ubuntu:
 
 ```bash
-docker info --format '{{.OperatingSystem}}'
-docker compose version
-docker run --rm hello-world
+echo "--- DOCKER OS ---"; docker info --format '{{.OperatingSystem}}'
+echo "--- COMPOSE ---"; docker compose version
+echo "--- HELLO WORLD ---"; docker run --rm hello-world
 ```
 
 If the first command prints your Ubuntu release and the others succeed, skip to
@@ -90,7 +90,7 @@ Architectures: $(dpkg --print-architecture)
 Signed-By: /etc/apt/keyrings/docker.asc
 EOF
 
-cat /etc/apt/sources.list.d/docker.sources
+echo "--- APT SOURCE ---"; cat /etc/apt/sources.list.d/docker.sources
 ```
 
 `Suites` should be `resolute` on Ubuntu 26.04 or `noble` on Ubuntu 24.04.
@@ -104,7 +104,7 @@ sudo apt install -y docker-ce docker-ce-cli containerd.io \
 
 sudo systemctl enable --now docker
 hash -r
-type docker
+echo "--- DOCKER PATH ---"; type docker
 ```
 
 `type docker` should print `/usr/bin/docker`. `hash -r` makes the shell forget
@@ -118,10 +118,10 @@ Windows boots: open an Ubuntu terminal first.
 Use `sudo` until you finish step 4:
 
 ```bash
-sudo docker version
-sudo docker info
-sudo docker run --rm hello-world
-sudo docker compose version
+echo "--- VERSION ---"; sudo docker version
+echo "--- INFO ---"; sudo docker info
+echo "--- HELLO WORLD ---"; sudo docker run --rm hello-world
+echo "--- COMPOSE ---"; sudo docker compose version
 ```
 
 You should see:
@@ -162,7 +162,7 @@ newgrp docker
 Check that Docker works without `sudo`:
 
 ```bash
-docker run --rm hello-world
+echo "--- HELLO WORLD ---"; docker run --rm hello-world
 ```
 
 `newgrp` changes only the current shell. To apply the group everywhere, close

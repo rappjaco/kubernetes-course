@@ -40,9 +40,9 @@ This lab uses two shells. Each code block says which one it needs.
 
 - Windows 11, or Windows 10 version 2004 (build 19041) or later.
 - Administrator rights for the first install.
-- Hardware virtualisation enabled. In Task Manager, **Performance > CPU** should
+- Hardware virtualisation enabled. In Task Manager, **Performance > CPU** (central processing unit) should
   show **Virtualisation: Enabled**.
-- 16 GB of RAM recommended. By default WSL 2 can use up to half of the
+- 16 GB of RAM (random-access memory) recommended. By default WSL 2 can use up to half of the
   machine's memory, and Module 1 needs about 4 GB.
 
 ## Step 0 — Is Ubuntu already installed?
@@ -107,16 +107,16 @@ wsl --set-version Ubuntu-26.04 2
 In **Ubuntu**:
 
 ```bash
-. /etc/os-release && echo "$PRETTY_NAME"
-uname -r
-ps -p 1 -o comm=
+echo "--- UBUNTU ---"; . /etc/os-release && echo "$PRETTY_NAME"
+echo "--- KERNEL ---"; uname -r
+echo "--- PID 1 ---"; ps -p 1 -o comm=
 ```
 
 Expected:
 
 - The release is Ubuntu 24.04 or 26.04.
 - The kernel name normally ends in `microsoft-standard-WSL2`.
-- PID 1 is `systemd`. Docker Engine runs as a systemd service, so this matters.
+- Process ID (PID) 1 is `systemd`. Docker Engine runs as a systemd service, so this matters.
 
 If PID 1 is not `systemd`, see [Troubleshooting](#troubleshooting).
 
@@ -150,7 +150,7 @@ later labs.
 Look at the Windows drive from Ubuntu:
 
 ```bash
-ls /mnt/c
+echo "--- WINDOWS DRIVE ---"; ls /mnt/c
 ```
 
 Open the current Linux directory in Windows File Explorer:
@@ -226,7 +226,7 @@ wsl --install --web-download -d Ubuntu-26.04
 
 **Error `0x80370102`, or a message about virtualisation**
 
-Enable virtualisation (Intel VT-x or AMD-V/SVM) in the computer's BIOS/UEFI
+Enable virtualisation (Intel VT-x, short for Virtualisation Technology, or AMD-V, also called SVM or Secure Virtual Machine) in the computer's BIOS/UEFI (Basic Input/Output System or Unified Extensible Firmware Interface)
 settings. If Windows itself runs in a virtual machine, that VM needs nested
 virtualisation.
 
