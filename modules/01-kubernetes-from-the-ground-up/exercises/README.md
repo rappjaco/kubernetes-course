@@ -81,7 +81,7 @@ few seconds while the CNI (Container Network Interface) starts. Wait and run `ku
 **`kubectl` talks to the wrong cluster** — check the context:
 
 ```bash
-kubectl config current-context
+echo "--- CURRENT CONTEXT ---"; kubectl config current-context
 # kind-course
 ```
 

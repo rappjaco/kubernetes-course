@@ -149,13 +149,13 @@ These coordinates produced clean slides and are good starting points.
 - Two columns `x=0.55` and `x=6.8`; four rows each
 - Row top `y = 1.8 + 1.22 * row`; badge `0.44`; text box width `5.55`
 
-### Pod lifecycle (slide 44)
+### Pod lifecycle (slide 45)
 
 - Four pills `w=2.5, h=1.05, y=2.0` at `x = 0.55, 3.75, 6.95, 10.15`
 - Arrows between pills at `y=2.4, w=0.45, h=0.25`
 - Detail panels `(0.55, 3.75, 5.9, 2.5)` and `(6.85, 3.75, 5.9, 2.5)`
 
-### Rolling update (slide 56)
+### Rolling update (slide 57)
 
 - Three panels `w=3.4, h=2.5, y=2.3` at `x = 0.75, 4.9, 9.05`
 - Pod squares `0.82 × 0.82` at `y=2.75`, step `0.98`, inset `0.35`

@@ -121,7 +121,7 @@ restart** — start the node containers again:
 
 ```bash
 docker start course-control-plane course-worker course-worker2
-kubectl get nodes
+echo "--- NODES ---"; kubectl get nodes
 ```
 
 Allow a minute for the nodes to become `Ready`. If they do not, delete and
@@ -148,8 +148,8 @@ less than about 4 GB, raise its memory limit as shown in Module 0, exercise 00.
 **`node(s) didn't reach Ready`** — check the control-plane Pods:
 
 ```bash
-kubectl get pods -n kube-system
-kubectl describe node course-control-plane
+echo "--- SYSTEM PODS ---"; kubectl get pods -n kube-system
+echo "--- CONTROL PLANE NODE ---"; kubectl describe node course-control-plane
 ```
 
 **A cluster named `course` already exists** — delete it and recreate:

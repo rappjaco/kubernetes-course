@@ -1181,7 +1181,7 @@ s = demo_slide(
         "$ kubectl api-resources",
         "$ kubectl explain pod.spec",
         "$ kubectl apply -f exercises/manifests/pod.yaml",
-        "$ kubectl get pod -n demo -w",
+        "$ watch kubectl get pod -n demo",
     ],
     label="EXERCISE BREAK",
 )
@@ -1346,7 +1346,8 @@ gif = s.shapes.add_picture(
     Inches(0.55), Inches(1.65), width=Inches(12.2))
 gif._element.nvPicPr.cNvPr.set(
     "descr", "Animation of kubectl apply in eight steps: kubectl, API "
-    "server, etcd, controllers, scheduler, kubelet, runtime, and status.")
+    "server, etcd, controllers, scheduler, kubelet, containerd, runc, "
+    "and status.")
 text(s, 0.55, 6.7, 12.2, 0.35,
      "This single flow is the backbone of everything that follows.",
      size=10.5, italic=True, color=MUTED, align=PP_ALIGN.CENTER)
@@ -1470,6 +1471,50 @@ add_notes(s, "The kubelet is the node's supervisor. It does not decide "
              "without restarting it, and startup probes protect slow-booting "
              "apps from being killed early. The kubelet also reports node "
              "conditions and resource pressure.")
+
+# -- from API server to container -----------------------------------------
+s = content(deck, K2, "From API server to running container")
+chain = [
+    ("API server", "stores the Pod's desired state", ACCENT, 0.55),
+    ("kubelet", "the node's agent", ACCENT, 3.1),
+    ("containerd", "pulls images, manages containers", TEAL, 5.65),
+    ("runc", "creates the container process", TEAL, 8.2),
+    ("container", "your app, running", PURPLE, 10.75),
+]
+for name, desc, color, x in chain:
+    rect(s, x, 2.35, 2.0, 1.25, fill=WHITE, line=color,
+         shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
+    text(s, x + 0.1, 2.5, 1.8, 0.3, name, size=14, bold=True, color=INK,
+         align=PP_ALIGN.CENTER)
+    text(s, x + 0.1, 2.9, 1.8, 0.55, desc, size=10, color=MUTED,
+         align=PP_ALIGN.CENTER, line_spacing=1.05)
+rect(s, 2.62, 2.84, 0.41, 0.27, fill=MUTED, shape=MSO_SHAPE.LEFT_RIGHT_ARROW)
+for x in (5.17, 7.72, 10.27):
+    arrow_right(s, x, 2.84, w=0.41, h=0.27)
+for label, x in (("HTTPS", 2.4), ("CRI", 4.95)):
+    text(s, x, 2.0, 0.85, 0.28, label, size=10.5, bold=True,
+         color=ACCENT_DK, align=PP_ALIGN.CENTER)
+text(s, 0.55, 3.75, 2.0, 0.28, "control plane", size=10.5, color=MUTED,
+     align=PP_ALIGN.CENTER)
+text(s, 3.1, 3.75, 2.0, 0.28, "on every node", size=10.5, color=MUTED,
+     align=PP_ALIGN.CENTER)
+rect(s, 6.52, 3.7, 0.27, 0.41, fill=MUTED, shape=MSO_SHAPE.UP_ARROW)
+rect(s, 5.4, 4.2, 2.5, 0.8, fill=SOFT, line=LINE,
+     shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
+text(s, 5.5, 4.3, 2.3, 0.65, "**crictl**\ndebugging on the node", size=11,
+     color=INK2, align=PP_ALIGN.CENTER, line_spacing=1.1)
+bullets(s, 0.55, 5.35, 12.2, 1.4, [
+    "The kubelet watches the API server for Pods assigned to its node.",
+    "It asks the runtime, through **CRI**, to create the containers.",
+    "It reports Pod status back. The API server never talks to the runtime.",
+], size=13.5, color=INK2, gap=6)
+add_notes(s, "Follow one Pod from left to right. The API server only stores "
+             "what should exist. The kubelet on the chosen node sees the Pod "
+             "and asks containerd, over CRI, to make it real. containerd pulls "
+             "the image and uses runc to start the process. The kubelet then "
+             "reports status back the other way. CRI-O can take the place of "
+             "containerd. When you need to see what the runtime sees, run "
+             "crictl on the node.")
 
 # 43 -- probes -------------------------------------------------------------
 s = content(deck, K2, "Probes: how the kubelet checks health")
@@ -1786,7 +1831,8 @@ bullets(s, 0.55, 1.8, 6.9, 4.8, [
     "between them \u2014 and can share volumes.",
     "Usually **one container**. Multi-container is for tight coupling "
     "(sidecars).",
-    "Pods are **mortal**: no in-place restart, no identity, no stable IP.",
+    "Pods are **mortal**: a lost Pod is replaced, not revived. The new one "
+    "gets a new name and IP.",
     "You rarely create bare Pods \u2014 controllers do it for you.",
 ], size=14.5, gap=10)
 code_block(s, 7.6, 1.9, 5.2, 3.55,
@@ -2011,7 +2057,7 @@ text(s, 0.78, 2.42, 2.95, 0.9, "ClusterIP: 10.96.0.10\nselector: app=web",
 arrow_right(s, 4.0, 2.55, w=0.7, h=0.32, color=ACCENT)
 rect(s, 4.85, 2.05, 2.6, 1.3, fill=TEAL_LT, line=TEAL,
      shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
-text(s, 5.05, 2.18, 2.2, 0.3, "Endpoints", size=11, bold=True, color=TEAL)
+text(s, 5.05, 2.18, 2.2, 0.3, "EndpointSlice", size=11, bold=True, color=TEAL)
 text(s, 5.05, 2.5, 2.25, 0.7, "pod IPs that\nmatch the selector", size=8.8,
      color=INK2, line_spacing=1.1)
 arrow_right(s, 7.55, 2.55, w=0.6, h=0.32, color=TEAL)

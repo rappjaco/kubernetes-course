@@ -30,7 +30,7 @@ The manifest creates:
 Watch the Pods appear:
 
 ```bash
-kubectl get pods -n demo -w
+watch kubectl get pods -n demo
 ```
 
 Press `Ctrl+C` when both Pods are `Running`.
@@ -54,11 +54,17 @@ You should see `Hello from kind` from the ConfigMap. Your Windows browser shows
 the same page at `http://localhost:8080`. `port-forward` is a
 debugging tool; it is not how production traffic reaches a Service.
 
+When you've seen the page, go back to the first terminal and press `Ctrl+C` to
+stop the port-forward.
+
 ## Step 3 — Scale the Deployment
 
 ```bash
 kubectl scale deploy/web -n demo --replicas=4
-kubectl get pods -n demo -w
+```
+
+```bash
+watch kubectl get pods -n demo
 ```
 
 The ReplicaSet sees the new desired count and creates two more Pods. Press
@@ -104,8 +110,25 @@ KUBE_EDITOR=nano kubectl edit configmap web-content -n demo
 ```
 
 Change `Hello from kind` to `Hello from a ConfigMap`, save, and wait for the
-kubelet to sync the mounted volume (up to a minute). Curl the Service again.
-The file updates without recreating the Pods.
+kubelet to sync the mounted volume (up to a minute).
+
+Start the port-forward again in one Ubuntu terminal:
+
+```bash
+kubectl port-forward -n demo svc/web 8080:80
+```
+
+In the second terminal:
+
+```bash
+echo "--- PAGE ---"; curl http://localhost:8080
+echo "--- PODS ---"; kubectl get pods -n demo
+```
+
+The page shows the new text, but the Pods have the same names and no restarts:
+the kubelet updated the mounted file in place. If you still see the old text,
+wait a little and run `curl` again. Press `Ctrl+C` in the first terminal when
+you're done.
 
 ## Step 5 — Clean up the application
 

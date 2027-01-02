@@ -259,7 +259,7 @@ which includes:
 ## Status
 
 Module 0 complete: 35 slides with speaker notes, six demo breaks, and six labs
-in `modules/00-containers-with-docker/`. Module 1 complete: 74 slides with
+in `modules/00-containers-with-docker/`. Module 1 complete: 75 slides with
 speaker notes, six exercise breaks, and six labs in
 `modules/01-kubernetes-from-the-ground-up/exercises/`. Deeper Module 1 labs and
 Modules 2+ (workloads in depth, networking, storage, security, operations) to

@@ -10,7 +10,7 @@ generated from Python:
 - **Module 0 — Containers with Docker**: a 35-slide primer with six demo breaks
   and six labs, including WSL 2, Ubuntu, and Docker Engine installation.
 - **Module 1 — Kubernetes, From the Ground Up: The API, the Node, and the Core
-  Objects**: a 74-slide deck, history-first and API-first.
+  Objects**: a 75-slide deck, history-first and API-first.
 
 Module 0 covers the container floor: what a container is, how Linux namespaces,
 cgroups, and filesystems make it work, and the Docker workflow to know before
@@ -131,8 +131,24 @@ The design system is shared across modules:
   pauses the lecture, points at the lab, and shows the terminal commands.
   Module 0 uses six demo breaks (00–05); Module 1 uses six `EXERCISE BREAK` slides (setup, then five kind labs)
   around the kind cluster.
-- A new acronym goes in `ACRONYMS` in `src/deck_lib.py`; the footer key,
-  appendix slide, and link are generated from that list.
+- **Acronyms (every module's deck):** spell each one out on first sight. Add
+  new ones to `ACRONYMS` in `src/deck_lib.py`; the footer key, the appendix
+  slides, and the clickable links with a Back button are generated from it.
+  Exercises spell an acronym out in brackets at its first mention.
+- **Projects and tools (every module's deck):** end with an appendix linking
+  the key projects and tools the module names. Add any new one to `PROJECTS`
+  in `src/deck_lib.py` with a short description and its official URL.
+- Every `build.py` finishes with these three calls, in this order, after the
+  last content slide and before `deck.save(OUT)`:
+  `add_acronym_keys(deck)`, `add_acronym_appendix(deck)`,
+  `add_project_appendix(deck, [...])`.
+- **Labelled output in exercises (every module):** each command run to look at
+  something (`get`, `describe`, `logs`, `ps`, `curl`, `--version`, and the
+  like) starts with a label on the same line, so students can tell outputs
+  apart: `echo "--- NODES ---"; kubectl get nodes`. Commands that only set up,
+  change, or clean up need no label, and neither does `watch`.
+- To follow changing state, use `watch kubectl get ...`, not `-w`, and give it
+  a code block of its own.
 - Each concept slide makes one point. If a slide needs two diagrams plus
   bullets, split it.
 - Code samples are illustrative and short; do not paste multi-screen manifests.
@@ -145,7 +161,7 @@ Pass criteria for `check_layout.py`:
 
 - 0 off-page words
 - 0 overlapping text pairs
-- speaker notes on every slide (35/35 Module 0, 74/74 Module 1)
+- speaker notes on every slide (35/35 Module 0, 75/75 Module 1)
 - Edge warnings reviewed (they are usually the footer and are expected)
 
 Then open 3–5 rendered PNGs and inspect them: cover, a demo break, a diagram, a
@@ -163,7 +179,7 @@ visible to every agent working in this repository.
 
 - Module 0: complete (35 slides, six demo breaks, six labs in
   `modules/00-containers-with-docker/`).
-- Module 1: complete (74 slides, six exercise breaks, six labs in
+- Module 1: complete (75 slides, six exercise breaks, six labs in
   `modules/01-kubernetes-from-the-ground-up/exercises/`).
 - Next: deeper Module 1 labs (more failure scenarios and manifests), then
   Module 2 in `modules/02-workloads-in-depth/` (StatefulSets,

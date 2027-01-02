@@ -28,9 +28,16 @@ BOXES = {
     "controllers": (430, 40, 610, 130),
     "scheduler": (640, 40, 820, 130),
     "API server": (10, 270, 820, 370),
-    "kubelet": (220, 500, 400, 590),
-    "runtime": (640, 500, 820, 590),
+    "kubelet": (200, 500, 380, 590),
+    "containerd": (510, 500, 680, 590),
+    "runc": (728, 500, 820, 590),
 }
+
+# second line inside a box
+SUBTITLES = {"containerd": "runtime", "runc": "starts it"}
+
+# containerd hands off to runc, drawn as part of step 7
+HANDOFF = ((680, 545), (728, 545))
 
 # arrow per step: (start, end), drawn between the boxes involved
 FLOWS = [
@@ -40,14 +47,14 @@ FLOWS = [
     ((520, 130), (520, 270)),   # 4 controller -> API
     ((730, 130), (730, 270)),   # 5 scheduler -> API
     ((265, 370), (265, 500)),   # 6 API -> kubelet
-    ((400, 545), (640, 545)),   # 7 kubelet -> runtime
+    ((380, 545), (510, 545)),   # 7 kubelet -> containerd
     ((355, 500), (355, 370)),   # 8 kubelet -> API
 ]
 ACTIVE = [
     ("kubectl", "API server"), ("API server", "etcd"),
     ("controllers", "API server"), ("controllers", "API server"),
     ("scheduler", "API server"), ("API server", "kubelet"),
-    ("kubelet", "runtime"), ("kubelet", "API server"),
+    ("kubelet", "containerd", "runc"), ("kubelet", "API server"),
 ]
 LABELS = ["POST / PATCH", "persist", "create ReplicaSet", "create 3 Pods",
           "set nodeName", "Pod assigned", "CRI calls", "status"]
@@ -62,8 +69,8 @@ STEPS = [
     "The scheduler filters and scores nodes, then binds each Pod by writing "
     "nodeName.",
     "The kubelet on each chosen node sees a Pod assigned to it.",
-    "The kubelet calls the CRI: pull image, start sandbox, start containers, "
-    "run probes.",
+    "The kubelet asks containerd, through CRI, to pull the image and start "
+    "the containers. runc creates them.",
     "Status flows back up: Pod \u2192 ReplicaSet \u2192 Deployment, and "
     "Service endpoints update.",
 ]
@@ -104,22 +111,29 @@ def frame(step=None, t=1.0):
         d.rounded_rectangle(box, radius=14,
                             fill=color if on else (INK2 if hub else SOFT),
                             outline=color if on else LINE, width=3)
-        d.text(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), name,
-               font=font(24, True), anchor="mm",
-               fill=WHITE if on or hub else INK)
+        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        sublabel = SUBTITLES.get(name)
+        d.text((cx, cy - 13 if sublabel else cy), name, font=font(24, True),
+               anchor="mm", fill=WHITE if on or hub else INK)
+        if sublabel:
+            d.text((cx, cy + 19), sublabel, font=font(17), anchor="mm",
+                   fill=WHITE if on else MUTED)
 
     if step is None:
         for i, (start, end) in enumerate(FLOWS):
             if i != 3:
                 arrow(d, start, end, 1.0, FAINT)
+        arrow(d, *HANDOFF, 1.0, FAINT)
     else:
         start, end = FLOWS[step]
         arrow(d, start, end, t, color)
+        if "runc" in active and t == 1.0:
+            arrow(d, *HANDOFF, 1.0, color)
         mx, my = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2
         label, fnt = f"{step + 1}. {LABELS[step]}", font(20, True)
         half = d.textlength(label, font=fnt) / 2 + 10
         if start[1] == end[1]:          # horizontal arrow: label above it
-            my -= 30
+            my -= 62
         cx = min(max(mx, half + 4), 830 - half)
         d.rounded_rectangle((cx - half, my - 17, cx + half, my + 17),
                             radius=8, fill=WHITE, outline=color, width=2)

@@ -45,7 +45,7 @@ The manifest creates the `demo` namespace and a Pod named `demo-pod`.
 Watch it start:
 
 ```bash
-kubectl get pod -n demo -w
+watch kubectl get pod -n demo
 ```
 
 Press `Ctrl+C` when the Pod is `Running`. Then inspect it:

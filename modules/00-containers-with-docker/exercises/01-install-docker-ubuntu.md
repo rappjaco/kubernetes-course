@@ -182,9 +182,9 @@ restart Ubuntu as shown in step 4.
 **`Cannot connect to the Docker daemon`**
 
 ```bash
-sudo systemctl status docker
+echo "--- SERVICE STATUS ---"; sudo systemctl status docker
 sudo systemctl start docker
-sudo journalctl -u docker -b
+echo "--- SERVICE LOGS ---"; sudo journalctl -u docker -b
 ```
 
 **`System has not been booted with systemd as init system`**
@@ -199,8 +199,8 @@ not be a link into `/mnt/wsl/`. If it is a link, turn off WSL integration as
 described in step 0. Then check which daemon you are using:
 
 ```bash
-docker context ls
-docker info --format '{{.OperatingSystem}}'
+echo "--- DOCKER CONTEXTS ---"; docker context ls
+echo "--- DOCKER HOST OS ---"; docker info --format '{{.OperatingSystem}}'
 ```
 
 **`error getting credentials`, mentioning `docker-credential-desktop.exe`**

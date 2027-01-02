@@ -50,7 +50,7 @@ This lab uses two shells. Each code block says which one it needs.
 In **PowerShell**:
 
 ```powershell
-wsl --list --verbose
+echo "--- WSL DISTROS ---"; wsl --list --verbose
 ```
 
 If an Ubuntu 24.04 or 26.04 distribution is listed with `VERSION` 2, skip to
@@ -94,8 +94,8 @@ The first launch asks for a username and password.
 In **PowerShell**:
 
 ```powershell
-wsl --version
-wsl --list --verbose
+echo "--- WSL VERSION ---"; wsl --version
+echo "--- WSL DISTROS ---"; wsl --list --verbose
 ```
 
 Ubuntu must show `VERSION` 2. If it shows 1, convert it:
@@ -138,7 +138,7 @@ Keep them in your Linux home directory, not under `/mnt/c`:
 cd ~
 git clone https://github.com/rappjaco/kubernetes-course.git
 cd ~/kubernetes-course
-pwd
+echo "--- CURRENT FOLDER ---"; pwd
 ```
 
 The path should start with `/home/`. If you already have a clone somewhere else
@@ -214,7 +214,7 @@ Ubuntu. Check the result with `free -h`.
 WSL is already present. List the available names, then install one:
 
 ```powershell
-wsl --list --online
+echo "--- AVAILABLE DISTROS ---"; wsl --list --online
 wsl --install -d Ubuntu-26.04
 ```
 
